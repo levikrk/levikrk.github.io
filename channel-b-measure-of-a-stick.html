@@ -1543,7 +1543,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Research field / 01
+          Research field / A
         </div>
 
         <h2 class="slide-title display-text">
@@ -1575,7 +1575,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Material inquiry / 02
+          Material inquiry / B
         </div>
 
         <h2 class="slide-title display-text">
@@ -1607,7 +1607,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Bodily practice / 03
+          Bodily practice / C
         </div>
 
         <h2 class="slide-title display-text">
@@ -1639,7 +1639,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Transmission / 04
+          Transmission / D
         </div>
 
         <h2 class="slide-title display-text">
@@ -1672,7 +1672,7 @@ p {
     >
 
       <span id="counter-current">
-        01
+        A
       </span>
 
       <span>/</span>
@@ -2266,10 +2266,10 @@ p {
     ).matches;
 
 
+  /* Slide labels use letters, so they don't clash with the section numbers */
   function formatNumber(number) {
 
-    return String(number)
-      .padStart(2, "0");
+    return String.fromCharCode(64 + number);
   }
 
 
