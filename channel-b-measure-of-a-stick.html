@@ -18,11 +18,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Roboto+Mono:ital,wght@0,400;1,400&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400;1,400&display=swap"
   rel="stylesheet"
 >
 
 <style>
+
+@font-face {
+  font-family: "Work Sans";
+  src: url("fonts/work-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 
 /* =========================================================
@@ -106,7 +115,7 @@ p {
 /* =========================================================
    TYPOGRAPHY
 
-   Large text: Inter 400
+   Large text: Work Sans 500
    Other text: Roboto Mono 400
 ========================================================= */
 
@@ -139,12 +148,12 @@ p {
 .method-statement,
 .closing-statement {
   font-family:
-    "Inter",
+    "Work Sans",
     Arial,
     sans-serif;
 
   font-size: var(--type-display);
-  font-weight: 400;
+  font-weight: 500;
 
   line-height: round(nearest, calc(var(--type-display) * 1.2), 1px);
   letter-spacing: 0em;
