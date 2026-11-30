@@ -870,10 +870,28 @@ p {
 
 
 .transformation-figure {
+  display: grid;
+
+  grid-template-columns:
+    minmax(3.5rem, 0.45fr)
+    minmax(11rem, 1fr)
+    minmax(0, 2.2fr);
+
+  gap:
+    clamp(1.5rem, 4vw, 4.5rem);
+
   margin:
     clamp(3rem, 8vh, 5rem)
     0
     0;
+}
+
+
+/* Figure 4 content starts in the title column of section 05 */
+.transformation-figure .transformation-diagram {
+  grid-column: 2 / -1;
+
+  min-width: 0;
 }
 
 
@@ -1344,6 +1362,13 @@ p {
 
 @media (min-width: 781px) and (max-width: 1180px) {
 
+  .transformation-figure {
+    grid-template-columns:
+      2.75rem
+      minmax(9rem, 0.9fr)
+      minmax(0, 2fr);
+  }
+
   .method-figure {
     grid-template-columns:
       2.75rem
@@ -1355,6 +1380,16 @@ p {
 
 
 @media (max-width: 780.98px) {
+
+  .transformation-figure {
+    grid-template-columns:
+      2.25rem
+      minmax(0, 1fr);
+  }
+
+  .transformation-figure .transformation-diagram {
+    grid-column: 2 / -1;
+  }
 
   .method-figure {
     grid-template-columns:
@@ -1370,6 +1405,12 @@ p {
 
 
 @media (max-width: 390px) {
+
+  .transformation-figure {
+    grid-template-columns:
+      1.8rem
+      minmax(0, 1fr);
+  }
 
   .method-figure {
     grid-template-columns:
