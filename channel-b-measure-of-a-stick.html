@@ -513,10 +513,10 @@ p {
 
 
 .slide-terms {
-  grid-column: 3;
-  grid-row: 3;
+  grid-column: 1;
+  grid-row: 2;
 
-  align-self: end;
+  align-self: start;
 
   display: grid;
   gap: 0.45rem;
@@ -1068,7 +1068,9 @@ p {
 
   .slide-terms {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
+
+    align-self: start;
   }
 
 
@@ -1438,6 +1440,12 @@ p {
 
 /* Slideshow numbering removed */
 .slide-counter {
+  display: none;
+}
+
+
+/* The hidden pause/play icon must stay hidden even though svg is set to block */
+.slider-button svg[hidden] {
   display: none;
 }
 
