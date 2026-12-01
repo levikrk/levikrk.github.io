@@ -43,3 +43,6 @@ nav a { text-decoration-line: none; }
 nav a:hover { text-decoration-line: line-through; }
 @media (max-width: 600px) { nav h3 { margin-left: 0; } }
 p.section-title { text-indent: 0; text-align: left; margin-top: 3em; }
+
+/* Highlighted extracts */
+p.highlight { background-color: rgb(255, 240, 150); }
