@@ -296,7 +296,7 @@ p {
 
   /* Shrink to the title's own width, then move it right by half that width */
   display: inline-block;
-  transform: translateX(50%);
+  transform: translate(50%, -100%);
 }
 
 
@@ -1473,11 +1473,11 @@ p {
 }
 
 
-/* Phones: keep the title at its original horizontal position */
+/* Phones: keep the title at its original horizontal position, lifted by its height */
 @media (max-width: 780.98px) {
 
   .opening-title h1 {
-    transform: none;
+    transform: translateY(-100%);
   }
 
 }
