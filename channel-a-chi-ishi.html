@@ -232,6 +232,11 @@ p {
   justify-self: end;
 
   text-align: right;
+
+  /* Keep the channel name on one line at its natural width */
+  width: max-content;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 
@@ -364,8 +369,6 @@ p {
   }
 
 
-  .channel-description,
-  .channel,
   .metadata,
   .info {
     width:
@@ -411,7 +414,7 @@ p {
   .installation-ui {
     grid-template-columns:
       minmax(0, 1fr)
-      auto;
+      max-content;
 
     gap: 1rem;
 
@@ -422,8 +425,6 @@ p {
   }
 
 
-  .channel-description,
-  .channel,
   .metadata,
   .info {
     bottom:
