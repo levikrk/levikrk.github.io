@@ -10,45 +10,53 @@
 
 <title>Measure of a Stick</title>
 
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link
-  href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&family=Roboto+Mono:ital,wght@0,400;1,400&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400;1,400&display=swap"
   rel="stylesheet"
 >
 
 <style>
 
+@font-face {
+  font-family: "Roboto";
+  src: url("fonts/roboto-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+
 /* =========================================================
    GLOBAL
 
-   Display sizes are 80% of the original:
-   desktop: 2.4rem / 6.8vw / 7.2rem
-   tablet:  3.04rem / 6.56vw / 5.28rem
-   mobile:  2.04rem / 9.6vw / 4.32rem
+   Display sizes are twice the body size at each breakpoint
 ========================================================= */
 
 :root {
-  --light: #FAFAF9;
-  --dark: #44403B;
-  --dark-background: #A1A1A1;
+  --light: #F4F1F1;
+  --dark: #000000;
 
-  --light-muted: rgba(250,250,249,0.62);
-  --dark-muted: rgba(68,64,59,0.60);
+  --dark-muted: var(--dark);
 
   --rule-weight: 1px;
-  --rule-light: rgba(250,250,249,0.24);
   --rule-dark: rgba(68,64,59,0.24);
 
-  --type-small: clamp(0.68rem, 0.7vw, 0.78rem);
+  --type-small: calc(var(--type-body) * 0.68);
   --type-body: clamp(0.95rem, 1.25vw, 1.2rem);
 
-  /* 20% reduction from original display scale */
-  --type-display: clamp(2.4rem, 6.8vw, 7.2rem);
+  /* Size relations: small = 0.68 x body, display = 2.25 x body */
+  --type-display: calc(var(--type-body) * 2.25);
 
   --page-x: clamp(1.25rem, 3.25vw, 3.5rem);
-  --section-y: clamp(5.5rem, 12vh, 10rem);
+  --section-y: clamp(4.4rem, 9.6vh, 8rem);
 }
 
 
@@ -66,6 +74,9 @@ body {
   margin: 0;
   overflow-x: hidden;
 
+  /* Long words break rather than push the page wider */
+  overflow-wrap: anywhere;
+
   background: var(--light);
   color: var(--dark);
 
@@ -75,7 +86,7 @@ body {
 
   font-size: var(--type-body);
   font-weight: 400;
-  line-height: 1.6;
+  line-height: round(nearest, calc(var(--type-body) * 1.4), 1px);
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -116,8 +127,8 @@ p {
   font-size: var(--type-small);
   font-weight: 400;
 
-  line-height: 1.4;
-  letter-spacing: 0.035em;
+  line-height: round(nearest, calc(var(--type-small) * 1.4), 1px);
+  letter-spacing: 0em;
 }
 
 
@@ -129,13 +140,12 @@ p {
   font-size: var(--type-body);
   font-weight: 400;
 
-  line-height: 1.65;
+  line-height: round(nearest, calc(var(--type-body) * 1.4), 1px);
 }
 
 
 .display-text,
 .method-statement,
-.transformation-item,
 .closing-statement {
   font-family:
     "Roboto",
@@ -145,8 +155,11 @@ p {
   font-size: var(--type-display);
   font-weight: 400;
 
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+  line-height: round(nearest, calc(var(--type-display) * 1.2), 1px);
+  letter-spacing: 0em;
+
+  /* Break a word only when it cannot fit on the line */
+  overflow-wrap: anywhere;
 }
 
 
@@ -183,6 +196,16 @@ p {
 }
 
 
+/* Section headings sit in the label/row styling, not heading defaults */
+.section-label h2 {
+  margin: 0;
+
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+
 .section-number {
   display: block;
   margin-bottom: 1.25rem;
@@ -214,7 +237,7 @@ p {
 
   color: var(--dark);
 
-  mix-blend-mode: normal;
+  transition: color 300ms ease;
 
   pointer-events: none;
 }
@@ -229,8 +252,8 @@ p {
   font-size: var(--type-small);
   font-weight: 400;
 
-  line-height: 1.4;
-  letter-spacing: 0.035em;
+  line-height: round(nearest, calc(var(--type-small) * 1.4), 1px);
+  letter-spacing: 0em;
 }
 
 
@@ -270,6 +293,17 @@ p {
 }
 
 
+.opening-author {
+  margin-top: 1.25rem;
+}
+
+
+/* Higher specificity than the small-text red, so this colour wins */
+.opening-title .opening-author {
+  color: #0800FF;
+}
+
+
 .opening-subtitle {
   max-width: 49rem;
 
@@ -282,8 +316,8 @@ p {
   font-size: var(--type-body);
   font-weight: 400;
 
-  line-height: 1.5;
-  letter-spacing: -0.02em;
+  line-height: round(nearest, calc(var(--type-body) * 1.4), 1px);
+  letter-spacing: 0em;
 }
 
 
@@ -297,20 +331,59 @@ p {
   gap: 3.75rem;
 
   padding-top: 1.25rem;
-
-  border-top:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
 }
 
 
 .opening-note {
-  justify-self: end;
+  grid-column: 1;
 
+  justify-self: start;
+
+  margin: 1rem 0 0;
   max-width: 36rem;
 
   color: var(--dark-muted);
+}
+
+
+/* =========================================================
+   IMAGE FIELD
+========================================================= */
+
+.image-field {
+  position: relative;
+
+  height: 100svh;
+  min-height: 40rem;
+
+  margin: 0;
+
+  overflow: hidden;
+
+  background: var(--light);
+}
+
+
+.image-field img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+
+.image-caption {
+  position: absolute;
+  left: var(--page-x);
+  bottom: 1.5rem;
+
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+
+  background: var(--light);
+  color: var(--dark);
 }
 
 
@@ -326,8 +399,8 @@ p {
 
   overflow: hidden;
 
-  background: var(--dark-background);
-  color: var(--light);
+  background: #FAF9F9;
+  color: var(--dark);
 
   touch-action: pan-y;
 }
@@ -411,7 +484,7 @@ p {
   grid-column: 1;
   grid-row: 1;
 
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 
@@ -425,7 +498,7 @@ p {
 
   margin: 0;
 
-  color: var(--light);
+  color: var(--dark);
 }
 
 
@@ -435,20 +508,20 @@ p {
 
   max-width: 41rem;
 
-  color: var(--light);
+  color: var(--dark);
 }
 
 
 .slide-terms {
-  grid-column: 3;
-  grid-row: 3;
+  grid-column: 1;
+  grid-row: 2;
 
-  align-self: end;
+  align-self: start;
 
   display: grid;
   gap: 0.45rem;
 
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 
@@ -478,12 +551,12 @@ p {
   align-items: baseline;
   gap: 0.45rem;
 
-  color: var(--light);
+  color: var(--dark);
 }
 
 
 .counter-total {
-  color: var(--light-muted);
+  color: var(--dark-muted);
 }
 
 
@@ -507,21 +580,22 @@ p {
   border:
     var(--rule-weight)
     solid
-    var(--rule-light);
+    #000000;
 
   border-radius: 50%;
 
   background: transparent;
-  color: var(--light);
+  color: #000000;
 
   cursor: pointer;
 }
 
 
 .slider-button:hover,
-.slider-button:focus-visible {
-  background: var(--light);
-  color: var(--dark-background);
+.slider-button:focus-visible,
+.slider-button:active {
+  background: #000000;
+  color: #FFFFFF;
 
   outline: none;
 }
@@ -538,7 +612,7 @@ p {
 }
 
 
-/* 2px progress line retained */
+/* 2px progress line along the bottom edge */
 
 .slider-progress {
   position: absolute;
@@ -550,7 +624,7 @@ p {
 
   height: 2px;
 
-  background: var(--rule-light);
+  background: #FAF9F9;
 }
 
 
@@ -558,7 +632,7 @@ p {
   width: 0;
   height: 100%;
 
-  background: var(--light);
+  background: #FFFFFF;
 }
 
 
@@ -617,12 +691,7 @@ p {
 }
 
 
-.constellation-list {
-  border-top:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
-}
+.constellation-list {}
 
 
 .constellation-item {
@@ -637,14 +706,9 @@ p {
     clamp(1.5rem, 4vw, 4.5rem);
 
   padding:
-    1.6rem
+    0.8rem
     0
-    3.75rem;
-
-  border-bottom:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
+    1.6rem;
 }
 
 
@@ -663,7 +727,7 @@ p {
   font-size: var(--type-body);
   font-weight: 400;
 
-  line-height: 1.4;
+  line-height: round(nearest, calc(var(--type-body) * 1.4), 1px);
 }
 
 
@@ -681,13 +745,8 @@ p {
 ========================================================= */
 
 .methodology {
-  background: var(--dark-background);
-  color: var(--light);
-}
-
-
-.methodology .section-label {
-  color: var(--light-muted);
+  background: var(--light);
+  color: var(--dark);
 }
 
 
@@ -696,69 +755,9 @@ p {
 }
 
 
-.method-details {
-  display: grid;
-
-  grid-template-columns:
-    repeat(3, 1fr);
-
-  gap: var(--rule-weight);
-
+.method-list {
   margin-top:
     clamp(4rem, 10vh, 7rem);
-
-  background: var(--rule-light);
-
-  border:
-    var(--rule-weight)
-    solid
-    var(--rule-light);
-}
-
-
-.method-card {
-  min-height: 20rem;
-
-  padding: 1.75rem;
-
-  display: grid;
-
-  grid-template-rows:
-    auto
-    1fr
-    auto;
-
-  background: var(--dark-background);
-}
-
-
-.method-card-number {
-  color: var(--light-muted);
-}
-
-
-.method-card h3 {
-  align-self: center;
-
-  margin: 0;
-
-  font-family:
-    "Roboto Mono",
-    monospace;
-
-  font-size: var(--type-body);
-  font-weight: 400;
-
-  line-height: 1.4;
-}
-
-
-.method-card p {
-  max-width: 25rem;
-
-  margin: 0;
-
-  color: var(--light-muted);
 }
 
 
@@ -792,6 +791,35 @@ p {
 }
 
 
+.subject-col {
+  display: grid;
+
+  align-content: start;
+
+  gap: 3rem;
+}
+
+
+.subject-figure {
+  margin: 0;
+}
+
+
+.subject-caption {
+  margin: 0.75rem 0 0;
+}
+
+
+.subject-figure img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  mix-blend-mode: multiply;
+}
+
+
 .subject-body p {
   margin: 0;
 
@@ -809,25 +837,39 @@ p {
 }
 
 
-.operations-header {
+/* =========================================================
+   TRANSFORMATION
+========================================================= */
+
+.transformation {
+  min-height: auto;
+
+  padding-bottom: 0;
+
   display: grid;
+  align-content: center;
 
-  grid-template-columns:
-    1fr
-    3fr;
-
-  gap: 3.75rem;
-
-  padding-bottom: 1.75rem;
-
-  border-bottom:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
+  background: var(--light);
+  color: var(--dark);
 }
 
 
-.operation {
+.transformation .section-label {
+  margin-bottom:
+    clamp(3rem, 8vh, 5rem);
+}
+
+
+/* Transformation diagram: monospaced, scales with the page */
+
+/* Let the diagram scroll inside its own box, not widen the page */
+.transformation > div,
+.transformation-grid > * {
+  min-width: 0;
+}
+
+
+.transformation-figure {
   display: grid;
 
   grid-template-columns:
@@ -838,87 +880,45 @@ p {
   gap:
     clamp(1.5rem, 4vw, 4.5rem);
 
-  padding:
-    1.6rem
+  margin:
+    clamp(3rem, 8vh, 5rem)
     0
-    3.75rem;
-
-  border-bottom:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
+    0;
 }
 
 
-.operation-number {
-  color: var(--dark-muted);
+/* Figure 4 content starts in the title column of section 05 */
+.transformation-figure .transformation-diagram {
+  grid-column: 2 / -1;
+
+  min-width: 0;
 }
 
 
-.operation h3 {
+.figure-caption-row .figure-caption {
+  margin:
+    clamp(3rem, 8vh, 5rem)
+    0
+    0;
+}
+
+
+.transformation-diagram {
   margin: 0;
+  max-width: 100%;
 
   font-family:
     "Roboto Mono",
     monospace;
 
-  font-size: var(--type-body);
+  /* 70% of body size, rounded to whole pixels */
+  font-size: round(nearest, calc(var(--type-body) * 0.7), 1px);
   font-weight: 400;
 
-  line-height: 1.4;
-}
-
-
-.operation p {
-  max-width: 48rem;
-
-  margin: 0;
-
-  color: var(--dark-muted);
-}
-
-
-/* =========================================================
-   TRANSFORMATION
-========================================================= */
-
-.transformation {
-  min-height: 100svh;
-
-  display: grid;
-  align-content: center;
-
-  background: var(--dark-background);
-  color: var(--light);
-}
-
-
-.transformation .section-label {
-  margin-bottom:
-    clamp(3rem, 8vh, 5rem);
-
-  color: var(--light-muted);
-}
-
-
-.transformation-chain {
-  max-width: 96rem;
-
-  display: flex;
-  flex-wrap: wrap;
-
-  align-items: baseline;
-
-  gap:
-    1rem
-    1.25rem;
-}
-
-
-.transformation-arrow {
-  color: var(--light-muted);
-
-  font-size: var(--type-body);
+  line-height: round(nearest, calc(var(--type-body) * 1.4), 1px);
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 
 
@@ -927,7 +927,7 @@ p {
 ========================================================= */
 
 .closing {
-  min-height: 100svh;
+  min-height: auto;
 
   display: grid;
 
@@ -945,6 +945,11 @@ p {
 }
 
 
+.closing-spacer {
+  display: block;
+}
+
+
 .closing-statement {
   align-self: center;
 
@@ -959,47 +964,38 @@ p {
 
   gap: 2rem;
 
-  padding-top: 1.25rem;
+  margin-top:
+    clamp(6rem, 16vh, 11rem);
 
-  border-top:
-    var(--rule-weight)
-    solid
-    var(--rule-dark);
+  padding-top: 1.25rem;
 }
 
 
 /* =========================================================
    TABLET
-   20% reduction from original scale
 ========================================================= */
 
 @media (min-width: 781px) and (max-width: 1180px) {
 
   :root {
-    --type-small: 0.72rem;
+    --type-small: calc(var(--type-body) * 0.68);
     --type-body: clamp(0.98rem, 1.7vw, 1.12rem);
 
-    /* original:
-       3.8rem, 8.2vw, 6.6rem
-       × 0.8
-    */
-    --type-display:
-      clamp(3.04rem, 6.56vw, 5.28rem);
+    --type-display: calc(var(--type-body) * 2.25);
 
     --page-x:
       clamp(1.75rem, 4vw, 3rem);
 
     --section-y:
-      clamp(6rem, 10vh, 8rem);
+      clamp(4.8rem, 8vh, 6.4rem);
   }
 
 
   .display-text,
   .method-statement,
-  .transformation-item,
   .closing-statement {
-    line-height: 0.96;
-    letter-spacing: -0.04em;
+    line-height: round(nearest, calc(var(--type-display) * 1.2), 1px);
+    letter-spacing: 0em;
   }
 
 
@@ -1072,12 +1068,13 @@ p {
 
   .slide-terms {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
+
+    align-self: start;
   }
 
 
-  .constellation-item,
-  .operation {
+  .constellation-item {
     grid-template-columns:
       2.75rem
       minmax(9rem, 0.9fr)
@@ -1089,36 +1086,29 @@ p {
 
 /* =========================================================
    MOBILE
-   20% reduction from original scale
 ========================================================= */
 
-@media (max-width: 780px) {
+@media (max-width: 780.98px) {
 
   :root {
-    --type-small: 0.68rem;
+    --type-small: calc(var(--type-body) * 0.68);
     --type-body:
       clamp(0.92rem, 3.7vw, 1.02rem);
 
-    /* original:
-       2.55rem, 12vw, 5.4rem
-       × 0.8
-    */
-    --type-display:
-      clamp(2.04rem, 9.6vw, 4.32rem);
+    --type-display: calc(var(--type-body) * 2.25);
 
     --page-x: 1.25rem;
 
     --section-y:
-      clamp(4.5rem, 10vh, 6.5rem);
+      clamp(3.6rem, 8vh, 5.2rem);
   }
 
 
   .display-text,
   .method-statement,
-  .transformation-item,
   .closing-statement {
-    line-height: 1;
-    letter-spacing: -0.035em;
+    line-height: round(nearest, calc(var(--type-display) * 1.2), 1px);
+    letter-spacing: 0em;
   }
 
 
@@ -1162,6 +1152,11 @@ p {
 
   .opening-note {
     justify-self: start;
+  }
+
+
+  .closing-spacer {
+    display: none;
   }
 
 
@@ -1228,22 +1223,15 @@ p {
   }
 
 
-  .constellation-item,
-  .operation {
+  .constellation-item {
     grid-template-columns:
       2.25rem
       minmax(0, 1fr);
   }
 
 
-  .constellation-item p,
-  .operation p {
+  .constellation-item p {
     grid-column: 2;
-  }
-
-
-  .method-details {
-    grid-template-columns: 1fr;
   }
 
 
@@ -1251,11 +1239,6 @@ p {
     grid-template-columns: 1fr;
 
     gap: 2rem;
-  }
-
-
-  .operations-header {
-    grid-template-columns: 1fr;
   }
 
 
@@ -1268,21 +1251,15 @@ p {
 
 /* =========================================================
    SMALL MOBILE
-   20% reduction from original scale
 ========================================================= */
 
 @media (max-width: 390px) {
 
   :root {
-    --type-small: 0.64rem;
+    --type-small: calc(var(--type-body) * 0.68);
     --type-body: 0.9rem;
 
-    /* original:
-       2.3rem, 11.5vw, 3.4rem
-       × 0.8
-    */
-    --type-display:
-      clamp(1.84rem, 9.2vw, 2.72rem);
+    --type-display: calc(var(--type-body) * 2.25);
 
     --page-x: 1rem;
   }
@@ -1299,8 +1276,7 @@ p {
   }
 
 
-  .constellation-item,
-  .operation {
+  .constellation-item {
     grid-template-columns:
       1.8rem
       minmax(0, 1fr);
@@ -1331,6 +1307,154 @@ p {
 
 }
 
+
+/* =========================================================
+   SMALL TEXT
+   Smallest text is set in #FF0000
+========================================================= */
+
+.small-text,
+.channel-description,
+.channel,
+.slide-counter,
+.counter-total {
+  color: #FF0000;
+}
+
+/* Captions: higher specificity so this colour beats the small-text red */
+.image-field .image-caption,
+.subject-col .subject-caption,
+.figure-caption {
+  color: #0800FF;
+}
+
+/* Methodology image: sits in the same columns as the row text */
+
+.method-figure {
+  display: grid;
+
+  grid-template-columns:
+    minmax(3.5rem, 0.45fr)
+    minmax(11rem, 1fr)
+    minmax(0, 2.2fr);
+
+  gap:
+    clamp(1.5rem, 4vw, 4.5rem);
+
+  margin-top: 3.75rem;
+}
+
+
+.method-image {
+  grid-column: 3;
+
+  margin: 0;
+}
+
+
+.method-image img {
+  display: block;
+
+  width: 80%;
+  height: auto;
+
+  mix-blend-mode: multiply;
+}
+
+
+@media (min-width: 781px) and (max-width: 1180px) {
+
+  .transformation-figure {
+    grid-template-columns:
+      2.75rem
+      minmax(9rem, 0.9fr)
+      minmax(0, 2fr);
+  }
+
+  .method-figure {
+    grid-template-columns:
+      2.75rem
+      minmax(9rem, 0.9fr)
+      minmax(0, 2fr);
+  }
+
+}
+
+
+@media (max-width: 780.98px) {
+
+  .transformation-figure {
+    grid-template-columns:
+      2.25rem
+      minmax(0, 1fr);
+  }
+
+  .transformation-figure .transformation-diagram {
+    grid-column: 2 / -1;
+  }
+
+  .method-figure {
+    grid-template-columns:
+      2.25rem
+      minmax(0, 1fr);
+  }
+
+  .method-image {
+    grid-column: 2;
+  }
+
+}
+
+
+@media (max-width: 390px) {
+
+  .transformation-figure {
+    grid-template-columns:
+      1.8rem
+      minmax(0, 1fr);
+  }
+
+  .method-figure {
+    grid-template-columns:
+      1.8rem
+      minmax(0, 1fr);
+  }
+
+}
+
+
+/* Methodology image caption: blue, placed below the image */
+
+.method-figure .figure-caption {
+  margin: 1rem 0 0;
+
+  color: #0800FF;
+}
+
+
+/* Opening footer text: black, higher specificity than the small-text red */
+.opening-footer .small-text {
+  color: #000000;
+}
+
+
+/* Slideshow numbering removed */
+.slide-counter {
+  display: none;
+}
+
+
+/* The hidden pause/play icon must stay hidden even though svg is set to block */
+.slider-button svg[hidden] {
+  display: none;
+}
+
+
+/* Slide term list: bulleted with horizontal bars */
+.slide-terms span::before {
+  content: "\2E3B\00a0";
+}
+
 </style>
 </head>
 
@@ -1356,6 +1480,8 @@ p {
 </div>
 
 
+<main>
+
 <!-- Opening -->
 
 <header class="opening">
@@ -1363,13 +1489,16 @@ p {
   <div class="opening-title">
 
     <h1 class="display-text">
-      Measure<br>
-      of a Stick
+      Measure of a Stick
     </h1>
 
     <div class="opening-subtitle">
       Folklorism, prop-objects,<br>
       and autodidactic bodily practices
+    </div>
+
+    <div class="opening-author small-text">
+      Dr Aleksa Bijelović
     </div>
 
   </div>
@@ -1378,19 +1507,40 @@ p {
   <div class="opening-footer">
 
     <div class="small-text">
-      Theory construction / material inquiry<br>
-      Bodily procedure / cultural transmission
+      ⸻ theory construction, material inquiry, bodily procedure, cultural transmission
     </div>
 
-    <div class="opening-note small-text">
+    <p class="opening-note small-text">
       An iterative inquiry through making into inherited
       bodily procedures, cultural tools and their material,
       ideological and digital transformations.
-    </div>
+    </p>
 
   </div>
 
 </header>
+
+
+<!-- Image field -->
+
+<figure class="image-field">
+
+  <img
+    src="images/measure-of-a-stick-1.jpg"
+    alt="A wooden rod standing in a concrete base on a white paper roll, against a pale wall."
+    width="2000"
+    height="1333"
+  >
+
+  <figcaption class="image-caption small-text">
+    Figure 1
+    <br>
+    <em>Chi Ishi (鎚石), a Stone Mallet</em>
+    <br>
+    <em>Note.</em> Photograph by the author, taken here as a realised cultural tool.
+  </figcaption>
+
+</figure>
 
 
 <!-- Slideshow -->
@@ -1398,6 +1548,7 @@ p {
 <section
   class="research-slider"
   id="research-slider"
+ 
   aria-label="Research themes slideshow"
 >
 
@@ -1412,11 +1563,11 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Research field / 01
+          Research field
         </div>
 
         <h2 class="slide-title display-text">
-          Inherited forms are never simply inherited.
+          No inherited form arrives unchanged.
         </h2>
 
         <p class="slide-description body-text">
@@ -1444,7 +1595,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Material inquiry / 02
+          Material inquiry
         </div>
 
         <h2 class="slide-title display-text">
@@ -1476,7 +1627,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Bodily practice / 03
+          Bodily practice
         </div>
 
         <h2 class="slide-title display-text">
@@ -1508,7 +1659,7 @@ p {
       <div class="slide-layout">
 
         <div class="slide-kicker small-text">
-          Transmission / 04
+          Transmission
         </div>
 
         <h2 class="slide-title display-text">
@@ -1538,16 +1689,18 @@ p {
 
     <div
       class="slide-counter small-text"
-      aria-live="polite"
     >
 
       <span id="counter-current">
-        01
+        I
       </span>
 
       <span>/</span>
 
-      <span class="counter-total">
+      <span
+        class="counter-total"
+        id="counter-total"
+      >
         04
       </span>
 
@@ -1568,6 +1721,33 @@ p {
           aria-hidden="true"
         >
           <path d="M15 5L8 12L15 19"></path>
+        </svg>
+
+      </button>
+
+
+      <button
+        class="slider-button"
+        id="toggle-slideshow"
+        type="button"
+        aria-label="Pause slideshow"
+      >
+
+        <svg
+          class="icon-pause"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M9 5V19M15 5V19"></path>
+        </svg>
+
+        <svg
+          class="icon-play"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          hidden
+        >
+          <path d="M8 5L19 12L8 19Z"></path>
         </svg>
 
       </button>
@@ -1615,10 +1795,12 @@ p {
 
   <div class="section-grid">
 
-    <aside class="section-label small-text">
-      <span class="section-number">01</span>
-      Research proposition
-    </aside>
+    <div class="section-label small-text">
+      <h2>
+        <span class="section-number">01</span>
+        Research proposition
+      </h2>
+    </div>
 
 
     <div class="proposition-copy body-text">
@@ -1659,10 +1841,12 @@ p {
 
   <div class="section-grid constellation-intro">
 
-    <aside class="section-label small-text">
-      <span class="section-number">02</span>
-      Theoretical constellation
-    </aside>
+    <div class="section-label small-text">
+      <h2>
+        <span class="section-number">02</span>
+        Theoretical constellation
+      </h2>
+    </div>
 
     <div class="body-text">
       A layered theoretical structure through which
@@ -1676,7 +1860,7 @@ p {
   <div class="constellation-list">
 
     <article class="constellation-item">
-      <div class="constellation-number small-text">01</div>
+      <div class="constellation-number small-text">02.1</div>
       <h3>Comparative folklorism</h3>
       <p class="body-text">
         Historical-materialist, second-existence and
@@ -1687,7 +1871,7 @@ p {
 
 
     <article class="constellation-item">
-      <div class="constellation-number small-text">02</div>
+      <div class="constellation-number small-text">02.2</div>
       <h3>Cultural-historical psychology</h3>
       <p class="body-text">
         Vygotsky-Luria approaches to mediated activity,
@@ -1698,7 +1882,7 @@ p {
 
 
     <article class="constellation-item">
-      <div class="constellation-number small-text">03</div>
+      <div class="constellation-number small-text">02.3</div>
       <h3>Fetish studies</h3>
       <p class="body-text">
         William Pietz's account of material specificity,
@@ -1709,7 +1893,7 @@ p {
 
 
     <article class="constellation-item">
-      <div class="constellation-number small-text">04</div>
+      <div class="constellation-number small-text">02.4</div>
       <h3>Labour, institution, exchange and value</h3>
       <p class="body-text">
         The processes through which motifs, environments,
@@ -1729,10 +1913,12 @@ p {
 
   <div class="section-grid">
 
-    <aside class="section-label small-text">
-      <span class="section-number">03</span>
-      Methodological approach
-    </aside>
+    <div class="section-label small-text">
+      <h2>
+        <span class="section-number">03</span>
+        Methodological approach
+      </h2>
+    </div>
 
 
     <div>
@@ -1744,10 +1930,10 @@ p {
       </div>
 
 
-      <div class="method-details">
+      <div class="method-list">
 
-        <article class="method-card">
-          <div class="method-card-number small-text">01</div>
+        <article class="constellation-item">
+          <div class="constellation-number small-text">03.1</div>
           <h3>Dissection</h3>
           <p class="body-text">
             Existing procedures and objects are treated
@@ -1757,8 +1943,8 @@ p {
         </article>
 
 
-        <article class="method-card">
-          <div class="method-card-number small-text">02</div>
+        <article class="constellation-item">
+          <div class="constellation-number small-text">03.2</div>
           <h3>Reimagination</h3>
           <p class="body-text">
             Practical and symbolic relationships are
@@ -1768,8 +1954,8 @@ p {
         </article>
 
 
-        <article class="method-card">
-          <div class="method-card-number small-text">03</div>
+        <article class="constellation-item">
+          <div class="constellation-number small-text">03.3</div>
           <h3>Material transformation</h3>
           <p class="body-text">
             Making becomes an iterative mode of inquiry
@@ -1777,6 +1963,28 @@ p {
             novel physical objects and bodily propositions.
           </p>
         </article>
+
+      </div>
+
+      <div class="method-figure">
+
+        <figure class="method-image">
+          <img
+            src="images/measure-of-a-stick-4.png"
+            alt="Three wooden sticks, each bound with bent wire loops and metal fittings."
+            width="800"
+            height="640"
+            loading="lazy"
+          >
+
+          <figcaption class="figure-caption small-text">
+            Figure 2
+            <br>
+            <em>Photographic Transformation Record</em>
+            <br>
+            <em>Note.</em> Image by the author.
+          </figcaption>
+        </figure>
 
       </div>
 
@@ -1793,10 +2001,12 @@ p {
 
   <div class="section-grid">
 
-    <aside class="section-label small-text">
-      <span class="section-number">04</span>
-      Subject / cultural tool
-    </aside>
+    <div class="section-label small-text">
+      <h2>
+        <span class="section-number">04</span>
+        Subject / cultural tool
+      </h2>
+    </div>
 
 
     <div>
@@ -1810,6 +2020,8 @@ p {
 
       <div class="subject-body">
 
+        <div class="subject-col">
+
         <p class="body-text">
           The research begins with supplementary bodily
           practices distilled through the historical
@@ -1818,6 +2030,26 @@ p {
           posture and repetition while operating
           simultaneously as vehicles of cultural transmission.
         </p>
+
+          <figure class="subject-figure">
+            <img
+              src="images/measure-of-a-stick-3.jpg"
+              alt="A hand-drawn diagram of connected lines and filled marks, linking points across rows."
+              width="597"
+              height="448"
+              loading="lazy"
+            >
+
+            <figcaption class="subject-caption small-text">
+              Figure 3
+              <br>
+              <em>Translatory Sketching</em>
+              <br>
+              <em>Note.</em> Drawing by the author.
+            </figcaption>
+          </figure>
+
+        </div>
 
         <p class="body-text">
           Of particular interest is their global transfer
@@ -1840,72 +2072,75 @@ p {
 
 <section class="section operations">
 
-  <div class="operations-header">
+  <div class="section-grid constellation-intro">
 
-    <div class="small-text">
-      05 / Research operations
+    <div class="section-label small-text">
+      <h2>
+        <span class="section-number">05</span>
+        Research operations
+      </h2>
     </div>
 
-    <div class="small-text">
+    <div class="body-text">
       Five modes through which the material is encountered
     </div>
 
   </div>
 
 
-  <article class="operation">
-    <div class="operation-number small-text">01</div>
-    <h3>Assemblage</h3>
-    <p class="body-text">
-      Bodily procedures, choreographed ensembles,
+  <div class="constellation-list">
+
+    <article class="constellation-item">
+      <div class="constellation-number small-text">05.1</div>
+      <h3>Assemblage</h3>
+      <p class="body-text">      Bodily procedures, choreographed ensembles,
       cultural tools, historical references and material
       experiments are brought into provisional proximity.
-    </p>
-  </article>
+    
+      </p>
+    </article>
 
-
-  <article class="operation">
-    <div class="operation-number small-text">02</div>
-    <h3>Prop-objects</h3>
-    <p class="body-text">
-      Equipment, cultural tool, prop, artefact and newly
+    <article class="constellation-item">
+      <div class="constellation-number small-text">05.2</div>
+      <h3>Prop-objects</h3>
+      <p class="body-text">      Equipment, cultural tool, prop, artefact and newly
       made object remain overlapping and unstable
       categories rather than resolving into a single identity.
-    </p>
-  </article>
+    
+      </p>
+    </article>
 
-
-  <article class="operation">
-    <div class="operation-number small-text">03</div>
-    <h3>Bodily procedures</h3>
-    <p class="body-text">
-      Repetition, resistance, posture, leverage and movement
+    <article class="constellation-item">
+      <div class="constellation-number small-text">05.3</div>
+      <h3>Bodily procedures</h3>
+      <p class="body-text">      Repetition, resistance, posture, leverage and movement
       position the body as both a site of interpretation
       and an instrument of cultural reproduction.
-    </p>
-  </article>
+    
+      </p>
+    </article>
 
-
-  <article class="operation">
-    <div class="operation-number small-text">04</div>
-    <h3>Transmission</h3>
-    <p class="body-text">
-      Tradition is approached as a field of transfer,
+    <article class="constellation-item">
+      <div class="constellation-number small-text">05.4</div>
+      <h3>Transmission</h3>
+      <p class="body-text">      Tradition is approached as a field of transfer,
       institutionalisation, reconstruction, conflict and
       continuing transformation rather than static survival.
-    </p>
-  </article>
+    
+      </p>
+    </article>
 
-
-  <article class="operation">
-    <div class="operation-number small-text">05</div>
-    <h3>Translation</h3>
-    <p class="body-text">
-      Objects move between physical procedure, fabricated
+    <article class="constellation-item">
+      <div class="constellation-number small-text">05.5</div>
+      <h3>Translation</h3>
+      <p class="body-text">      Objects move between physical procedure, fabricated
       form, representation, archive, digital object and
       circulating platform image.
-    </p>
-  </article>
+    
+      </p>
+    </article>
+
+  </div>
 
 </section>
 
@@ -1917,33 +2152,56 @@ p {
   <div>
 
     <div class="section-label small-text">
-      06 / A provisional chain of transformations
+      <h2>06 / A provisional chain of transformations</h2>
     </div>
 
+    <div class="transformation-figure">
 
-    <div class="transformation-chain">
+    <pre class="transformation-diagram">( forces through every step:
+  labour, institution, exchange, value
+)
 
-      <span class="transformation-item">inherited form</span>
-      <span class="transformation-arrow">→</span>
+| 01          · · | 02          · · | 03         
+   inherited         bodily         ·  cultural  
+   form              procedure      ·  tool       
+        motifs            repetition        apparatus  
+        performance       posture           in use     
+        objects           leverage          meaning    
 
-      <span class="transformation-item">bodily procedure</span>
-      <span class="transformation-arrow">→</span>
+          | 06           · · | 05           · · | 04
+^         ·  image              making             prop-object
+·         ·       photograph        fabrication         dissected
+·                 archive           new form            rescaled
+·                 record            iterative           re-made
 
-      <span class="transformation-item">cultural tool</span>
-      <span class="transformation-arrow">→</span>
-
-      <span class="transformation-item">prop-object</span>
-      <span class="transformation-arrow">→</span>
-
-      <span class="transformation-item">making</span>
-      <span class="transformation-arrow">→</span>
-
-      <span class="transformation-item">image</span>
-      <span class="transformation-arrow">→</span>
-
-      <span class="transformation-item">digital circulation</span>
+          | 07
+             digital
+             circulation
+^                 platforms
+·                 feeds
+·                 markets 
+·
+| re-enters as a new inherited form</pre>
 
     </div>
+
+    <div class="section-grid figure-caption-row">
+
+      <div
+        class="closing-spacer"
+        aria-hidden="true"
+      ></div>
+
+      <div class="figure-caption small-text">
+        Figure 4
+        <br>
+        <em>Transformations from Inherited Form to Digital Circulation</em>
+        <br>
+        <em>Note.</em> Diagram by the author.
+      </div>
+
+    </div>
+
 
   </div>
 
@@ -1954,9 +2212,18 @@ p {
 
 <footer class="closing">
 
-  <div class="closing-statement">
-    It is within this field of transformations
-    that <em>Measure of a Stick</em> begins.
+  <div class="section-grid closing-grid">
+
+    <div
+      class="closing-spacer"
+      aria-hidden="true"
+    ></div>
+
+    <div class="closing-statement">
+      It is within this field of transformations
+      that <em>Measure of a Stick</em> begins.
+    </div>
+
   </div>
 
 
@@ -1973,6 +2240,8 @@ p {
   </div>
 
 </footer>
+
+</main>
 
 
 <script>
@@ -2010,11 +2279,23 @@ p {
 
   const slideDuration = 8000;
 
+  /* Auto-advance starts paused for users who prefer reduced motion */
+  let slidesPaused =
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
+
+  /* Slide labels use Roman numerals, so they don't clash with the section numbers */
   function formatNumber(number) {
 
-    return String(number)
-      .padStart(2, "0");
+    return ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][number - 1];
+  }
+
+
+  function slidesHeld() {
+
+    return slidesPaused;
   }
 
 
@@ -2029,6 +2310,9 @@ p {
     progressBar.classList.add(
       "is-running"
     );
+
+    progressBar.style.animationPlayState =
+      slidesHeld() ? "paused" : "running";
   }
 
 
@@ -2113,6 +2397,10 @@ p {
       slideTimer
     );
 
+    if (slidesHeld()) {
+      return;
+    }
+
     slideTimer =
       window.setInterval(
         nextSlide,
@@ -2133,27 +2421,36 @@ p {
   );
 
 
-  slider.addEventListener(
-    "pointerenter",
+  const toggleButton =
+    document.getElementById("toggle-slideshow");
+
+  const pauseIcon =
+    toggleButton.querySelector(".icon-pause");
+
+  const playIcon =
+    toggleButton.querySelector(".icon-play");
+
+  function updateToggleButton() {
+
+    toggleButton.setAttribute(
+      "aria-label",
+      slidesPaused
+        ? "Play slideshow"
+        : "Pause slideshow"
+    );
+
+    pauseIcon.hidden = slidesPaused;
+    playIcon.hidden = !slidesPaused;
+  }
+
+
+  toggleButton.addEventListener(
+    "click",
     function () {
 
-      window.clearInterval(
-        slideTimer
-      );
+      slidesPaused = !slidesPaused;
 
-      progressBar.style.animationPlayState =
-        "paused";
-    }
-  );
-
-
-  slider.addEventListener(
-    "pointerleave",
-    function () {
-
-      progressBar.style.animationPlayState =
-        "running";
-
+      updateToggleButton();
       restartProgress();
       restartTimer();
     }
@@ -2166,7 +2463,7 @@ p {
 
       touchStartX =
         event.changedTouches[0]
-          .screenX;
+          .clientX;
     },
     {
       passive: true
@@ -2180,7 +2477,7 @@ p {
 
       touchEndX =
         event.changedTouches[0]
-          .screenX;
+          .clientX;
 
 
       const distance =
@@ -2211,6 +2508,10 @@ p {
   );
 
 
+  document.getElementById("counter-total")
+    .textContent = formatNumber(slides.length);
+
+  updateToggleButton();
   restartProgress();
   restartTimer();
 
@@ -2223,11 +2524,17 @@ p {
 
   const scrollSpeed = 18;
 
+  /* Fractional scroll target; avoids sub-pixel steps being dropped */
+  let scrollPosition = 0;
+  let endTimeout = null;
+
 
   function stopPlayback() {
 
     playing = false;
     previousTime = null;
+
+    window.clearTimeout(endTimeout);
 
 
     if (animationFrame) {
@@ -2245,6 +2552,9 @@ p {
 
     playing = true;
     previousTime = null;
+
+    scrollPosition = window.scrollY;
+    window.clearTimeout(endTimeout);
 
     animationFrame =
       requestAnimationFrame(
@@ -2283,10 +2593,24 @@ p {
     previousTime = time;
 
 
-    window.scrollBy({
-      top: scrollSpeed * elapsed,
+    /* Follow manual scrolling by the user */
+    if (
+      Math.abs(
+        window.scrollY - scrollPosition
+      ) > 2
+    ) {
+
+      scrollPosition = window.scrollY;
+    }
+
+    scrollPosition +=
+      scrollSpeed * elapsed;
+
+    /* "instant" overrides html { scroll-behavior: smooth } */
+    window.scrollTo({
+      top: scrollPosition,
       left: 0,
-      behavior: "auto"
+      behavior: "instant"
     });
 
 
@@ -2302,7 +2626,7 @@ p {
       stopPlayback();
 
 
-      window.setTimeout(
+      endTimeout = window.setTimeout(
         function () {
 
           window.scrollTo({
@@ -2331,12 +2655,19 @@ p {
     function (event) {
 
       const key =
-        event.key.toLowerCase();
+        (event.key || "").toLowerCase();
+
+      /* Let Space activate focused buttons and links */
+      const onControl =
+        event.target.closest &&
+        event.target.closest(
+          "button, a, input, select, textarea"
+        );
 
 
       if (
         key === "p" ||
-        event.code === "Space"
+        (event.code === "Space" && !onControl)
       ) {
 
         event.preventDefault();
