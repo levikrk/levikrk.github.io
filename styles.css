@@ -43,3 +43,7 @@ nav a { text-decoration-line: none; }
 nav a:hover { text-decoration-line: line-through; }
 @media (max-width: 600px) { nav h3 { margin-left: 0; } }
 p.section-title { text-indent: 0; text-align: left; margin-top: 3em; }
+
+/* Hub title: indented by about its own length */
+h1.hub-title { margin-left: calc(2.5% + 4.5em); }
+@media (max-width: 600px) { h1.hub-title { margin-left: 4.5em; } }
