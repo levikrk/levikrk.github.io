@@ -701,7 +701,8 @@ p {
 .proposition-figure img {
   display: block;
 
-  filter: grayscale(100%);
+  /* Lifted black point: shadows no longer drop to pure black */
+  filter: grayscale(100%) contrast(0.8) brightness(1.15);
   mix-blend-mode: multiply;
 
   width: 100%;
