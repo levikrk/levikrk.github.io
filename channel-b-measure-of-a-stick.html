@@ -692,6 +692,31 @@ p {
 }
 
 
+/* Same width as figure 2 */
+.proposition-figure {
+  margin: 2rem 0 0;
+}
+
+
+.proposition-figure img {
+  display: block;
+
+  width: 100%;
+  max-width: 356px;
+  height: auto;
+}
+
+
+@media (max-width: 780.98px) {
+
+  .proposition-figure img {
+    width: 70%;
+    max-width: none;
+  }
+
+}
+
+
 /* =========================================================
    THEORETICAL CONSTELLATION
 ========================================================= */
@@ -1854,6 +1879,16 @@ p {
         and informed by preceding material exercises,
         an assemblage of autodidactic prop-objects is devised.
       </p>
+
+      <figure class="proposition-figure">
+        <img
+          src="images/research-proposition-dowels.jpg"
+          alt="Unfinished wooden dowels, some with drilled holes, stacked in a cardboard box."
+          width="1200"
+          height="900"
+          loading="lazy"
+        >
+      </figure>
 
     </div>
 
