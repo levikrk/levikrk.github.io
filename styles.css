@@ -47,3 +47,7 @@ p.section-title { text-indent: 0; text-align: left; margin-top: 3em; }
 /* Hub title: indented by about its own length */
 h1.hub-title { margin-left: calc(2.5% + 4.5em); }
 @media (max-width: 600px) { h1.hub-title { margin-left: 4.5em; } }
+
+/* |▀ mark links to the home page */
+a.home-link { text-decoration-line: none; margin: 0; line-height: inherit; font-weight: inherit; }
+a.home-link:hover { color: rgb(255, 0, 0); text-decoration-line: none; }
