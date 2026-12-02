@@ -1255,24 +1255,22 @@ p {
 
 
   .slide-title {
-    grid-row: 2;
-  }
-
-
-  .slide-description {
     grid-row: 3;
   }
 
 
-  .slide-terms {
+  .slide-description {
     grid-row: 4;
+  }
 
-    display: flex;
-    flex-wrap: wrap;
 
-    gap:
-      0.35rem
-      1rem;
+  /* Term list sits under the kicker, one item per line, as on desktop */
+  .slide-terms {
+    grid-row: 2;
+    align-self: start;
+
+    display: grid;
+    gap: 0.35rem;
   }
 
 
