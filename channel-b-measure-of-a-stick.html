@@ -1519,7 +1519,27 @@ p {
 
 }
 
+
+/* Short privacy note under the closing footer */
+.privacy-note {
+  margin: 4rem 0 0;
+  max-width: none;
+  color: #000000;
+}
+
+
+/* One line on desktop; wraps within the screen on tablet and phones */
+@media (min-width: 1181px) {
+
+  .privacy-note {
+    white-space: nowrap;
+  }
+
+}
+
 </style>
+<!-- Privacy-friendly page counter (no cookies, no IP storage) -->
+<script data-goatcounter="https://levikrk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 
 
@@ -2309,17 +2329,12 @@ p {
   </div>
 
 
-  <div class="closing-footer small-text">
-
-    <div>
-      Measure of a Stick
-    </div>
-
-    <div>
-      Channel B / Parent research
-    </div>
-
-  </div>
+  <p class="privacy-note small-text">
+    ⸻
+    <br>
+    Privacy: this page uses GoatCounter, a privacy-friendly visit counter.
+    It sets no cookies and does not identify individual visitors.
+  </p>
 
 </footer>
 
