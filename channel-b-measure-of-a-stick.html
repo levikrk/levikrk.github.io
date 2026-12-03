@@ -1524,16 +1524,15 @@ p {
 .privacy-note {
   margin: 4rem 0 0;
   max-width: none;
-  white-space: nowrap;
   color: #000000;
 }
 
 
-/* Phones: the one-line note wraps within the screen */
-@media (max-width: 780.98px) {
+/* One line on desktop; wraps within the screen on tablet and phones */
+@media (min-width: 1181px) {
 
   .privacy-note {
-    white-space: normal;
+    white-space: nowrap;
   }
 
 }
