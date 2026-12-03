@@ -51,3 +51,6 @@ h1.hub-title { margin-left: calc(2.5% + 4.5em); }
 /* |▀ mark links to the home page */
 a.home-link { text-decoration-line: none; margin: 0; line-height: inherit; font-weight: inherit; }
 a.home-link:hover { color: rgb(255, 0, 0); text-decoration-line: none; }
+
+/* Hub and library titles wrap only at the screen edge */
+h1.library-title, h1.hub-title { width: auto; margin-right: 2.5%; }
