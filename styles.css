@@ -54,3 +54,6 @@ a.home-link:hover { color: rgb(255, 0, 0); text-decoration-line: none; }
 
 /* Hub and library titles wrap only at the screen edge */
 h1.library-title, h1.hub-title { width: auto; margin-right: 2.5%; }
+
+/* Titles never break inside a word */
+h1 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
