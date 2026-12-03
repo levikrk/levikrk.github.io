@@ -594,7 +594,7 @@ p {
   bottom: 0.6rem;
   z-index: 50;
   margin: 0;
-  max-width: 40rem;
+  max-width: none;
   white-space: normal;
   text-align: left;
   color: #000000;
@@ -621,12 +621,11 @@ p {
 }
 
 
-/* Channel A note: one line on desktop, wraps within the screen on tablet and phones */
-@media (min-width: 1181px) {
+/* Channel A note: one line where it fits (landscape tablet and up), wraps on phones */
+@media (min-width: 960px) {
 
   .privacy-note {
     white-space: nowrap;
-    max-width: none;
   }
 
 }
