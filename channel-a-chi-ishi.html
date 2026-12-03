@@ -603,6 +603,23 @@ p {
   line-height: 1.4;
   letter-spacing: 0em;
 }
+
+/* Phones: note wraps within the screen margins; metadata lifts clear of it */
+@media (max-width: 780.98px) {
+
+  .privacy-note {
+    left: 1.25rem;
+    right: 1.25rem;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .info {
+    bottom: 7.5rem;
+  }
+
+}
+
 </style>
 <!-- Privacy-friendly page counter (no cookies, no IP storage) -->
 <script data-goatcounter="https://levikrk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
