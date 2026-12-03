@@ -258,7 +258,7 @@ p {
 
   bottom:
     max(
-      4.4rem,
+      3.4rem,
       env(safe-area-inset-bottom)
     );
 
@@ -594,8 +594,8 @@ p {
   bottom: 0.6rem;
   z-index: 50;
   margin: 0;
-  max-width: calc(100vw - 5.2rem);
-  white-space: nowrap;
+  max-width: 40rem;
+  white-space: normal;
   text-align: left;
   color: #000000;
   font-family: "Roboto Mono", monospace;
@@ -616,6 +616,17 @@ p {
 
   .info {
     bottom: 7.5rem;
+  }
+
+}
+
+
+/* Channel A note: one line on desktop, wraps within the screen on tablet and phones */
+@media (min-width: 1181px) {
+
+  .privacy-note {
+    white-space: nowrap;
+    max-width: none;
   }
 
 }
@@ -834,9 +845,7 @@ p {
 </section>
 
 <p class="privacy-note small-text">
-  ⸻
-  <br>
-  Privacy: this page uses GoatCounter, a privacy-friendly visit counter. It sets no cookies and does not identify individual visitors.
+  ⸻ Privacy: this page uses GoatCounter, a privacy-friendly visit counter. It sets no cookies and does not identify individual visitors.
 </p>
 
 
