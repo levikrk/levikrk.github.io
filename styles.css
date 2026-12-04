@@ -61,3 +61,6 @@ h1 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 /* Standards note below the last extract */
 footer.standards-note { color: rgb(0, 0, 0); font-size: 0.8em; line-height: 1.5; text-align: left; margin: 3em 0 1.5em 30%; }
 @media (max-width: 600px) { footer.standards-note { margin-left: 0; } }
+
+/* "|" divider aligns with the section headings */
+p.divider { text-indent: 0; }
