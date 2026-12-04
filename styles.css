@@ -65,5 +65,5 @@ footer.standards-note { color: rgb(0, 0, 0); font-size: 0.8em; line-height: 1.5;
 /* "|" divider aligns with the section headings */
 p.divider { text-indent: 0; }
 
-/* Page references in extracts: small red, no paragraph indent */
-span.page-ref { color: rgb(255, 0, 0); font-size: 0.8em; }
+/* Page references in extracts use the paragraph text style */
+span.page-ref { color: inherit; font-size: inherit; }
