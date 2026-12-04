@@ -67,3 +67,6 @@ p.divider { text-indent: 0; }
 
 /* Page references in extracts use the paragraph text style */
 span.page-ref { color: inherit; font-size: inherit; }
+
+/* Data block under the title: small black text, as in the standards note */
+h2.data-block { color: rgb(0, 0, 0); font-size: 0.8em; font-weight: normal; line-height: 1.5; }
