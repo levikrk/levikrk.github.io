@@ -73,3 +73,7 @@ h2.data-block { color: rgb(0, 0, 0); font-size: 0.8em; font-weight: normal; line
 
 /* Desktop: tighter gap between the citation and the flag */
 @media (min-width: 901px) { h3:not(.contents-label) { margin-bottom: 2%; } }
+
+sub, sup {
+    line-height: 0;
+}
