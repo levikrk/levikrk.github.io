@@ -250,7 +250,7 @@ ${MATCH.pitches.length>1?`<label style="display:block;margin-top:12px">Pitch<sel
 <p><b>Loose ball:</b> move any player onto it. If your tackle knocks it loose, the tackler may get a free move to win it. Use it before another die.</p>
 <p><b>Goalkeeper:</b> cannot be tackled with the ball, but must release it within one roll of three dice. If he still has it when the turn ends, he kicks it upfield.</p>
 <p><b>Kick-off:</b> tap the partner beside the kicker. It costs no die.</p>
-<p><b>Throw-in and corner:</b> pass first. Nobody is offside.</p>
+<p><b>Throw-in and corner:</b> pass first. Nobody is offside. The pass uses no die: the chosen die only sets how far it goes.</p>
 <h3>Match</h3>
 ${MATCH.intro||''}
 <p><b>Single player:</b> before the first roll, pick your team and easy or normal. The menu pauses the computer.</p>
@@ -491,6 +491,7 @@ function play(x,y){
     }
     const ps=t.pass.find(m=>m.p===who);
     if(ps){
+      const free=!!G.set&&p.id===G.ball,pay=()=>free?G.set=null:spend(p); // a throw-in or corner uses no die
       if(G.ko){ // the ball must go forward into the other half; the partner steps up to it. No die is used.
         G.ko=false;who.x=6;who.y=p.t?H/2:H/2-1;G.ball=who.id;G.sel=-1;
         say(`${p.name} taps off to ${who.name}.`);return draw();
@@ -499,7 +500,7 @@ function play(x,y){
         const o=foes(p.t).sort((a,b)=>cheb(a,who)-cheb(b,who))[0];
         if(!spill(who,1)&&!spill(who,2))G.ball=who.id;
         say(`${p.name} plays it long to ${who.name}, but ${o.name} is close. Loose ball!`);
-        spend(p);return draw();
+        pay();return draw();
       }
       let cut=null,txt='';
       if(!ps.kick)for(const{o,bonus}of blockers(p,who)){const d=duel(p,'pass',o,'def',-bonus);txt=d.txt;if(!d.win){cut=o;break}}
@@ -513,7 +514,7 @@ function play(x,y){
           say(`${ps.kick?'Wayward kick':'Bad pass'} by ${p.name}! ${got?got.name+' gets it':'Loose ball'}. ${nums}`);
         }
       }
-      spend(p);
+      pay();
       return draw();
     }
     const hit=t.duel.find(m=>m.p===who);
