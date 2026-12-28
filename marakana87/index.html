@@ -121,6 +121,16 @@ h1{grid-area:1/1;padding:0}#sky{grid-area:2/1}#clock{grid-area:3/1}#score{grid-a
 h1{grid-area:1/1;font-size:12px}#score{grid-area:1/2;font-size:20px}#clock{grid-area:2/1;font-size:11px;line-height:14px}#sky{grid-area:2/2;font-size:11px;line-height:14px}header{grid-template-rows:auto auto}}
 @media(max-width:374px){#pick .dd{padding:0 20px 0 6px;background-position:right 5px center}}
 
+/* big landscape screens: text and buttons grow with the screen's height */
+@media(min-width:900px) and (min-height:850px) and (orientation:landscape){
+main{--row:clamp(44px,5.6vh,76px)}
+#panel button,#panel #pick .dd,#more{font-size:clamp(13px,1.6vh,22px);line-height:1.25}
+#panel .die{font-size:clamp(22px,2.8vh,40px)}
+#msg{font-size:clamp(13px,1.6vh,22px);line-height:1.45;height:3em}
+#panel #shift span{font-size:clamp(12px,1.4vh,19px);line-height:1.2}
+h1{font-size:clamp(16px,1.9vh,27px);line-height:1.25}#sky,#clock{font-size:clamp(12px,1.5vh,21px);line-height:1.35}
+#score{font-size:clamp(22px,2.8vh,40px);line-height:1.2}
+header{grid-template-rows:auto auto auto}}
 /* PRESS START blinks, like a title screen */
 @media(prefers-reduced-motion:no-preference){#roll.arcade{animation:insert-coin 1.2s steps(1) infinite}}
 @keyframes insert-coin{50%{color:transparent}}
@@ -869,7 +879,9 @@ function snap(s){
   for(const p of['--panel','--cols','--menuw'])st.removeProperty(p);
   st.width=st.gridTemplateColumns=st.columnGap=hd.style.columnGap='';
   if(!on)return;
-  const gap=Math.max(1,Math.round(24/s)),room=innerWidth-24-(W+gap)*s,k=Math.max(1,Math.floor(Math.min(380,.46*innerWidth,room)/(5*s))),px=n=>n*s+'px';
+  const gap=Math.max(1,Math.round(24/s)),room=innerWidth-24-(W+gap)*s,// two stripes a column (10 squares, about three quarters of the pitch) wherever there is room, however big the screen
+    k=Math.max(1,Math.min(Math.floor(room/(5*s)),Math.max(2,Math.floor(Math.min(380,.46*innerWidth)/(5*s))))),px=n=>n*s+'px';
+  if(5*k*s<300)return; // one stripe a column would cut the labels: keep the unsnapped panel
   st.setProperty('--panel',px(5*k));st.setProperty('--cols',`${k*s-3}px repeat(3,${k*s-6}px) ${k*s-3}px`);st.setProperty('--menuw',px(Math.max(2,Math.ceil(64/s))));
   st.gridTemplateColumns=`${px(W)} ${px(5*k)}`;st.columnGap=hd.style.columnGap=px(gap);st.width=px(W+gap+5*k);
 }
