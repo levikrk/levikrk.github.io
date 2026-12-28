@@ -40,7 +40,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline
 
 /* side space that centres the content column */
 main{--side:max(var(--gut),calc((100% - var(--col))/2));position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--gut)}
-#turn{display:none;background:var(--sun);color:#1b1b1b;font-size:13px;line-height:18px;padding:6px 8px}
+/* a phone held sideways gets no game, only the way back */
+#turn{display:none;position:fixed;inset:0;z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:var(--mark);font-size:22px;line-height:28px;background:repeating-linear-gradient(90deg,var(--bg) 0 28px,var(--bg2) 28px 56px)}
+#turn span{font-size:14px;line-height:20px;color:var(--text)}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){#turn{display:flex}}
 
 header{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--gap);grid-template-rows:auto auto 20px;padding:4px var(--side);background:var(--head);color:var(--title)}
 h1{grid-area:1/1/2/5;align-self:center;font-size:14px;line-height:18px;min-height:24px;padding:3px 12ch 3px 0;margin:0}
@@ -114,11 +117,10 @@ header{position:relative;grid-column:1/-1;grid-template-columns:subgrid;column-g
 header::before{content:"";position:absolute;z-index:-1;inset:0 -100vw;background:var(--head)}
 h1{grid-area:1/1;padding:0}#sky{grid-area:2/1}#clock{grid-area:3/1}#score{grid-area:1/2;line-height:18px;align-self:start;justify-self:start;font-size:22px;padding:0}
 #field{grid-area:2/1/5/2;margin:0 0 var(--gut);place-items:start}
-#panel{grid-area:2/2;padding:0}#turn{grid-area:3/2}
+#panel{grid-area:2/2;padding:0}
 /* Menu sits under the controls, a quarter of the panel wide, on its right edge; it opens the same menu as in portrait */
 #menu{display:none}#more{display:block;grid-area:4/2;place-self:start end;width:var(--menuw,25%)}}
-@media(min-width:560px) and (orientation:landscape) and (max-height:500px){#turn{display:block}
-/* little height: weather and pitch sit beside the clock, under the score */
+@media(min-width:560px) and (orientation:landscape) and (max-height:500px){/* little height: weather and pitch sit beside the clock, under the score */
 h1{grid-area:1/1;font-size:12px}#score{grid-area:1/2;font-size:20px}#clock{grid-area:2/1;font-size:11px;line-height:14px}#sky{grid-area:2/2;font-size:11px;line-height:14px}header{grid-template-rows:auto auto}}
 @media(max-width:374px){#pick .dd{padding:0 20px 0 6px;background-position:right 5px center}}
 
@@ -200,7 +202,7 @@ TERRACE.clap='SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAAAAAAA//tQwA
 // The engine: every rule, the drawing and the controls. The same file goes in every game.
 // What belongs to one game (teams, pitches, ties, fog, texts) is in its match.js, as MATCH; its colours are in index.html.
 MATCH.order??=MATCH.starts.map((s,i)=>i); // the order of the starts in the picker; the first one opens the game
-document.querySelector('main').innerHTML=`<div id="turn">Turn the phone upright for a bigger pitch.</div>
+document.querySelector('main').innerHTML=`<div id="turn" role="status"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><path d="M30 10h36v76H30zM36 16v64h24V16zM42 70h12v6H42z" fill="currentColor" fill-rule="evenodd"/></svg><b>Flip to portrait to play</b><span>Match paused.</span></div>
 <header><h1 id="day"></h1><div id="sky"></div><div id="score"></div><div id="clock"></div><button id="menu">Menu</button></header>
 <div id="field"><canvas id="pitch" aria-label="Pitch, 13 by 20 squares"></canvas></div>
 <section id="panel">
@@ -229,7 +231,7 @@ ${MATCH.pitches.length>1?`<label style="display:block;margin-top:12px">Pitch<sel
 <details><summary>How to play</summary>
 <h3>Your turn</h3>
 <p>Roll 3 dice. Pick a die, tap a player, then tap a marked square or player. Each player can use one die, the ball holder two.</p>
-<p><b>To pass to a runner:</b> move him first, then tap the ball holder, then the runner. Tapping a selected player again deselects him.</p>
+<p><b>To pass to a runner:</b> move him first, then tap the ball holder, then the runner. Tapping a selected player again deselects him. A player who has just received the ball shows no plays until you tap him.</p>
 <h3>Marks on the pitch</h3>
 <p>Numbers are the % chance of success. On orange squares they are the chance of losing the ball.</p>
 <p><b>Yellow square:</b> move here. With the ball, a run stops next to an opponent. Without it, players run past opponents, but each square beside one slows them by a step.</p>
@@ -412,7 +414,8 @@ function shotInfo(p){
   const lane=blockers(p,{x:Math.min(7,Math.max(5,p.x)),y:gy}).filter(k=>!k.bonus&&!k.o.gk).map(k=>k.o);
   const near=foes(p.t).filter(o=>!o.gk&&!lane.includes(o)&&cheb(o,p)===1).length;
   const pen=Math.max(Math.floor(dist/3),dist-3)+near+2*lane.length;
-  const far=dist>(thick()?SIGHT:RANGE),blocked=lane.some(o=>cheb(o,p)===1); // an outfielder on the next square of the line stops any shot
+  const far=dist>(thick()?SIGHT:RANGE-1), // RANGE counts the shooter's square: the 1st is on the goal line, so dist 0
+    blocked=lane.some(o=>cheb(o,p)===1); // an outfielder on the next square of the line stops any shot
   return{ok:!far&&!blocked,blocked:!far&&blocked,gk,pen,pct:odds(p.shot,gk.def,pen)};
 }
 // after knocking the ball loose, the tackler may win it with one free move of up to 2 squares
@@ -457,7 +460,12 @@ function spend(p){
   G.set=null;  G.chase=null;p.used++;G.dice[G.die].used=true;G.die=G.dice.findIndex(d=>!d.used);
   if(!canUse(p))G.sel=-1;
 }
+// Whoever has just got the ball waits to be tapped before his passes and runs show, so that a stray second tap plays nothing
 function tap(x,y){
+  const had=G.ball;play(x,y);
+  if(G.ball!==had&&G.ball>=0&&G.sel===G.ball){G.sel=-1;draw()}
+}
+function play(x,y){
   if(G.over||G.pens||!G.dice.length)return;
   const p=G.p[G.sel],t=targets(),who=at(x,y),ch=chaser();
   if(ch&&(!p||p===ch)&&loose(x,y)){
@@ -505,7 +513,6 @@ function tap(x,y){
         }
       }
       spend(p);
-      if(G.ball===who.id&&canUse(who))G.sel=who.id;
       return draw();
     }
     const hit=t.duel.find(m=>m.p===who);
@@ -563,7 +570,7 @@ function roll(){
   if(G.pens)return;
   if(G.over)return fresh(G.stopped?{start:here().stop.next}:{}),draw();
   G.rolled=true;G.dice=[0,0,0].map(()=>({v:d6(),used:false}));G.die=0;G.note='';
-  G.sel=G.ko||G.set?G.ball:-1;G.look=false;draw(); // nobody selected, so a tap on a teammate starts a run and not a pass
+  G.sel=G.ko?G.ball:-1;G.look=false;draw(); // nobody selected, so a tap on a teammate starts a run and not a pass
 }
 // Clearing: an outfielder with the ball in his own half hoofs it with any die. Nobody can cut it out. Within EDGE squares
 // of a touchline it goes out for a throw-in, by his own goal line for a corner; from anywhere else it is very rough,
@@ -703,6 +710,7 @@ function glide(dx,dy){
 // It uses the same roll, tap, shoot, clear and shift as a person, one step at a time: think() finds the best next step, act() does it.
 const NOISE=[7,.4],GOALV=100,HOPE=.08; // shots under HOPE are not worth the ball
 const bot=()=>!!G.cpu&&!G.over&&(G.pens?G.pens.t:G.turn)===G.cpu.side;
+const sideways=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)'); // a phone on its side: #turn covers the game
 let plan=null,timer=0,hold=0; // hold: the wait before the computer restarts after a person scores
 // in fog it does not count on opponents it cannot see: deep in the mist and more than 3 squares from all its players
 const unseen=t=>new Set(!mist()?[]:G.p.filter(o=>o.t!==t&&!o.gk&&haze(o)>.75&&!G.p.some(p=>p.t===t&&!p.off&&cheb(p,o)<=3)).map(o=>o.id));
@@ -859,7 +867,7 @@ function wake(ms=500){
   if(!G.rolled||!bot()){hold=0;return}
   timer=setTimeout(()=>{
     timer=0;if(!G.rolled||!bot()){plan=null;return}
-    if(still||$('info').classList.contains('on'))return wake();
+    if(still||sideways.matches||$('info').classList.contains('on'))return wake();
     busy=true;let d;try{d=step()}finally{busy=false}
     wake(d);
   },Math.max(ms,hold));
@@ -1033,7 +1041,7 @@ function ui(){
     else if(G.dice.every(d=>!d.used))m=b.t===G.turn?`Tap ${b.name} to play the ball, or tap a teammate to run first.`:b.id<0?'Loose ball. Tap a player to run for it.':`${b.name} has the ball. Tap a player to run${b.gk?'':' or tackle'}.`;
   }
   if(G.ko&&on&&!cpu)m=`Kick-off: tap ${G.p[G.turn*11+PARTNER].name} to take the short pass forward from ${ball().name}.`;
-  if(G.set&&on&&!cpu)m=`${G.set.kind==='throw'?'Throw-in':'Corner'}: ${ball().name} must pass. Tap a ringed teammate${t0()?'':', or try another die'}.`;
+  if(G.set&&on&&!cpu)m=`${G.set.kind==='throw'?'Throw-in':'Corner'}: ${ball().name} must pass. ${p===ball()?'Tap a ringed teammate':'Tap him, then a ringed teammate'}${t0()?'':', or try another die'}.`;
   if(!cpu&&on&&p&&p.id===G.ball&&canUse(p)&&!canClear(p)&&!G.set&&!G.ko&&shotInfo(p).blocked)m=`${p.name} cannot shoot: a defender stands in front.`;
   $('msg').textContent=m;
   const pk=!!G.pens&&!G.over;$('spot').hidden=!pk||cpu;
@@ -1141,6 +1149,17 @@ function whistle(n=1,wait=0){
     o.connect(g);g.connect(out);o.start(t);pea.start(t);o.stop(t+len);pea.stop(t+len);
   }
 }
+// iOS Safari can leave the sound dead after the tab has been away, sometimes while still reporting that it runs, and
+// only a tap can revive it. So the first tap after coming back starts the sound afresh.
+let stale=false;
+const apple=/iP(ad|hone|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function revive(){
+  if(!stale||!ac||document.hidden)return;
+  stale=false;
+  if(!apple&&ac.state==='running')return; // elsewhere it comes back by itself
+  hush();ac.close().catch(()=>{});ac=null;roars=[];lastRoar=-1;murmur=sighed=clapped=undefined;
+  crowd();
+}
 function crowd(){
   if(!window.TERRACE||!G)return;
   const want=soundOn&&G.rolled;
@@ -1153,7 +1172,9 @@ function crowd(){
     if(TERRACE.sigh)ac.decodeAudioData(bytes(TERRACE.sigh),buf=>sighed=buf);
     if(TERRACE.clap)ac.decodeAudioData(bytes(TERRACE.clap),buf=>clapped=buf);
     vol=ac.createGain();vol.gain.value=0;vol.connect(out);
+    const me=ac;
     ac.decodeAudioData(bytes(TERRACE.src),buf=>{
+      if(me!==ac)return; // replaced while decoding
       const n=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=TERRACE.skip;n.loopEnd=TERRACE.skip+TERRACE.len;n.connect(vol);n.start(0,TERRACE.skip)});
   }
   if(want&&!document.hidden&&ac.state!=='running')ac.resume();
@@ -1167,7 +1188,9 @@ if(window.TERRACE){
   const b=$('snd'),label=()=>b.textContent=`Sound: ${soundOn?'on':'off'}`;b.hidden=false;label();
   b.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('crowd',soundOn?'on':'off')}catch{}label()};
   addEventListener('click',crowd); // runs after the button's own action, still inside the tap
-  document.addEventListener('visibilitychange',()=>ac&&(document.hidden?ac.suspend():crowd()));
+  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){stale=true;ac.suspend()}else crowd()});
+  addEventListener('pagehide',()=>stale=!!ac);
+  for(const e of['touchend','click','keydown'])addEventListener(e,revive,true);
 }
 const ro=new ResizeObserver(()=>draw());
 function start(d){// also takes games saved before the engine was split out
