@@ -322,6 +322,7 @@ function kickoff(t){
 }
 // a new match: another start or other teams if given, else the same again
 function fresh(o={}){
+  clearTimeout(thaw);still=0;
   const start=o.start??G?.start??MATCH.order[0],teams=o.teams||(o.start==null&&G?.teams)||MATCH.starts[start].teams,kits=(!o.teams&&G?.kits)||autoKits(teams);
   const cpu=o.cpu!==undefined?o.cpu:G?G.cpu||null:{side:1,level:1}; // a first visit starts as single player, with the team attacking up, normalplan=null;
   G={h:H,start,teams,kits,cpu,subs:[],rolled:false,score:[0,0],half:1,n:0,dice:[],die:-1,sel:-1,shifted:false,over:false,stopped:false,pens:null,log:[]};
@@ -607,7 +608,7 @@ function shoot(){
   const p=G.p[G.sel],s=p&&shotInfo(p);
   if(G.ko||G.set||!p||p.id!==G.ball||!canUse(p)||!s.ok)return;
   const d=duel(p,'shot',s.gk,'def',s.pen);
-  if(d.win){if(G.cpu&&p.t!==G.cpu.side)hold=5000;G.score[p.t]++;roar(team(p.t).code);say(`GOAL! ${p.name}! ${d.txt}`);kickoff(1-p.t)}
+  if(d.win){if(G.cpu&&p.t!==G.cpu.side)hold=5000;G.score[p.t]++;roar(team(p.t).code);say(`GOAL! ${p.name}! ${d.txt}`);whistle();if(G.n+1<LEN[G.half-1])kickoff(1-p.t)}
   else if(saved(team(s.gk.t).code),d.close&&spill(s.gk,2)){say(`${s.gk.name} parries, loose ball! ${d.txt}`);spend(p);return draw()}
   else{G.ball=s.gk.id;say(`${s.gk.name} saves. ${d.txt}`)}
   G.turn=p.t;endTurn();
@@ -620,6 +621,14 @@ function punt(p){
   if(got)G.ball=got.id;else Object.assign(G,{ball:-1,bx:x,by:y});
   say(`${p.name} has to release it and kicks upfield. ${got?got.name+' gets it':'Loose ball'}.`);
 }
+// Half-time: the picture holds on the last action for a few seconds while the next half is set up behind it; nothing
+// can be tapped and the computer waits. Then the board is shown and the whistle blows.
+const BREAK=5000;let still=0,thaw=0;
+function interval(){
+  draw();$('msg').textContent=`${G.log[0]||''} Half-time.`;still=1;
+  thaw=setTimeout(()=>{still=0;whistle();draw()},BREAK);
+}
+addEventListener('click',e=>{if(still){e.stopImmediatePropagation();e.preventDefault()}},true);
 function endTurn(){
   const c=ball(); // nobody may sit on it at the back: the goalkeeper kicks it, anyone else in his own third clears it
   if(c.t===G.turn&&!G.ko){if(c.gk)punt(c);else if(depth(c)<BACK&&hoof(c,true))return}
@@ -628,13 +637,13 @@ function endTurn(){
   const st=here().stop;
   if(st&&G.half===st.half&&G.n>=st.n){G.over=G.stopped=true;say(st.text)}
   else if(G.n>=LEN[G.half-1]){
-    if(G.half===1){G.half=2;G.n=0;kickoff(1-first());say(`Half-time. ${team(1-first()).name} kick off.`)}
-    else if(G.half===3){G.half=4;G.n=0;kickoff(1-first());say(`Half-time in extra time. ${team(1-first()).name} kick off.`)}
+    if(G.half===1){interval();G.half=2;G.n=0;kickoff(1-first());say(`Half-time. ${team(1-first()).name} kick off.`)}
+    else if(G.half===3){interval();G.half=4;G.n=0;kickoff(1-first());say(`Half-time in extra time. ${team(1-first()).name} kick off.`)}
     else if(!MATCH.firstLeg&&!MATCH.knockout){const[a,b]=G.score;G.over=true;say('Full time. '+(a===b?'A draw.':`${team(a>b?0:1).name} win${MATCH.prize?.(G.teams)||''}!`))}
     else{
       const w=ahead();
       if(w>=0)finish(w,G.half===4?'After extra time':'Full time');
-      else if(G.half===2){G.half=3;G.n=0;kickoff(first());say(`${G.score.join('-')}${MATCH.firstLeg?`, ${total().join('-')} on aggregate`:' after 90 minutes'}. Extra time. ${team(first()).name} kick off.`)}
+      else if(G.half===2){interval();G.half=3;G.n=0;kickoff(first());say(`${G.score.join('-')}${MATCH.firstLeg?`, ${total().join('-')} on aggregate`:' after 90 minutes'}. Extra time. ${team(first()).name} kick off.`)}
       else startPens();
     }
   }
@@ -672,7 +681,7 @@ function kick(){
   if(!G.pens||G.over)return;
   const q=G.pens,p=ball(),gk=G.p[(1-p.t)*11],d=duel(p,'shot',gk,'def',-SPOT);
   q.res[p.t].push(d.win);q.done[p.t].push(p.id);
-  if(!d.win)saved(team(gk.t).code);
+  if(d.win)whistle();else saved(team(gk.t).code);
   if(!takers(p.t).length)q.done[p.t]=[];
   say((d.win?`${p.name} scores! `:`${gk.name} saves from ${p.name}! `)+d.txt);
   const n=q.res.map(a=>a.length),g=q.res.map(a=>a.filter(Boolean).length),left=n.map(k=>Math.max(5,...n)-k);
@@ -850,7 +859,7 @@ function wake(ms=500){
   if(!G.rolled||!bot()){hold=0;return}
   timer=setTimeout(()=>{
     timer=0;if(!G.rolled||!bot()){plan=null;return}
-    if($('info').classList.contains('on'))return wake();
+    if(still||$('info').classList.contains('on'))return wake();
     busy=true;let d;try{d=step()}finally{busy=false}
     wake(d);
   },Math.max(ms,hold));
@@ -894,6 +903,8 @@ function snap(s){
   st.gridTemplateColumns=`${px(W)} ${px(5*k)}`;st.columnGap=hd.style.columnGap=px(gap);st.width=px(W+gap+5*k);
 }
 function draw(){
+  if(still)return;
+  if(G.over&&!G.blown){G.blown=true;whistle(3,.9)} // full time, after any goal whistle
   dayHead(); // first, so the pitch is sized to the header's final height
   snap(0); // measure the free layout first
   const f=getComputedStyle($('field')),s=Math.max(1,Math.min(parseFloat(f.width)/W,(parseFloat(f.height)-parseFloat(f.paddingBottom))/H)),w=s*W,dpr=window.devicePixelRatio||1;
@@ -1120,6 +1131,16 @@ function saved(code){
   const n=cry=ac.createBufferSource(),t=ac.currentTime;n.buffer=buf;n.connect(out);n.start();
   roarEnd=t+Math.max(3,buf.duration-1.5);vol.gain.cancelScheduledValues(t);vol.gain.setTargetAtTime(.15,t,.1);vol.gain.setTargetAtTime(.45,roarEnd,1.5);
 }
+// the referee's whistle, made here rather than sampled: a shrill tone with the rattle of the pea. n blasts, the last long
+function whistle(n=1,wait=0){
+  if(!ac||!soundOn||document.hidden)return;
+  for(let i=0;i<n;i++){
+    const t=ac.currentTime+wait+i*.42,len=i<n-1?.28:.75,o=ac.createOscillator(),pea=ac.createOscillator(),depth=ac.createGain(),g=ac.createGain();
+    o.frequency.value=2850;pea.frequency.value=38;depth.gain.value=140;pea.connect(depth);depth.connect(o.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.setValueAtTime(.16,t+len-.06);g.gain.linearRampToValueAtTime(0,t+len);
+    o.connect(g);g.connect(out);o.start(t);pea.start(t);o.stop(t+len);pea.stop(t+len);
+  }
+}
 function crowd(){
   if(!window.TERRACE||!G)return;
   const want=soundOn&&G.rolled;
@@ -1136,6 +1157,7 @@ function crowd(){
       const n=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=TERRACE.skip;n.loopEnd=TERRACE.skip+TERRACE.len;n.connect(vol);n.start(0,TERRACE.skip)});
   }
   if(want&&!document.hidden&&ac.state!=='running')ac.resume();
+  if(want&&!G.begun){G.begun=true;if(G.half===1&&!G.n)whistle()} // the kick-off
   out.gain.setTargetAtTime(soundOn?1:0,ac.currentTime,.1); // Sound off silences a reaction too
   if(want&&ac.currentTime<roarEnd)return;
   if(!want)hush();
