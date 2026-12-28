@@ -240,6 +240,7 @@ ${MATCH.pitches.length>1?`<label style="display:block;margin-top:12px">Pitch<sel
 <h3>Match</h3>
 ${MATCH.intro||''}
 <p><b>Single player:</b> before the first roll, pick your team and easy or normal. The menu pauses the computer.</p>
+<p><b>Ends:</b> the teams change ends at half-time.</p>
 <p><b>Clock:</b> one roll by each team is 5 minutes. A half is 9 rolls each${MATCH.firstLeg||MATCH.knockout?', a half of extra time 3':''}.</p>
 ${MATCH.rules||''}
 <div id="days"></div>
@@ -843,7 +844,11 @@ const pitch=()=>MATCH.pitches.find(p=>p.id===grass)||MATCH.pitches[0];
 let grass;try{grass=localStorage.getItem(MATCH.pitchKey)}catch{}
 // Fog that lies over the players. A start's mist(G) gives a function: density, 0 to 1, at x,y on the pitch.
 const mist=()=>here().mist?.(G);
-const haze=p=>mist()?.(p.x+.5,p.y+.5)||0;
+// The teams change ends at half-time (and between the halves of extra time). Only the picture turns round, by 180 degrees:
+// the rules keep each team attacking the same way in G.p, and view() says where a square shows on the screen.
+const flip=()=>G.half===2||G.half===4;
+const view=q=>flip()?{x:W-1-q.x,y:H-1-q.y}:q;
+const haze=p=>{const q=view(p);return mist()?.(q.x+.5,q.y+.5)||0};
 const bank=document.createElement('canvas');
 function fogs(s){ // drawn small, four dots to a square, and stretched so the banks have soft edges
   const m=mist(),k=4,a=W*k,b=H*k;if(!m)return;
@@ -899,24 +904,26 @@ function draw(){
   const orb=(x,y,q)=>{c.beginPath();c.arc(x*s,y*s,q*s,0,7);c.fillStyle='#ffee1f';c.fill()};
   const t=shown(),foggy=!!mist();
   const marks=()=>{
-  for(const m of t.move){
+  for(const q of t.move){
+    const m={...view(q),risk:q.risk};
     R(m.x+.12,m.y+.12,.76,.76,m.risk?'#ff8c1a':'#ffd23fb0');
     if(m.risk){c.fillStyle='#111';c.font=`bold ${s*.42}px "IBM Plex Mono",Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText(Math.round(m.risk*100),(m.x+.5)*s,(m.y+.52)*s)}
   }
   // how far the selected ball holder can pass, and a keeper can kick; sides beyond the pitch are left out
   for(const[n,col]of t.lines||[]){
-    const p=G.p[G.sel],a=p.x-n,b=p.x+n+1,u=p.y-n,v=p.y+n+1,l=Math.max(a,0),q=Math.min(b,W),m=Math.max(u,0),k=Math.min(v,H);
+    const p=view(G.p[G.sel]),a=p.x-n,b=p.x+n+1,u=p.y-n,v=p.y+n+1,l=Math.max(a,0),q=Math.min(b,W),m=Math.max(u,0),k=Math.min(v,H);
     c.beginPath();
     for(const[on,x,y,i,j]of[[a>0,a,m,a,k],[b<W,b,m,b,k],[u>0,l,u,q,u],[v<H,l,v,q,v]])if(on){c.moveTo(x*s,y*s);c.lineTo(i*s,j*s)}
     c.strokeStyle='#ffffffb0';c.lineWidth=5;c.stroke();c.strokeStyle=col;c.lineWidth=3;c.stroke();
   }
   };
   if(!foggy)marks();
-  if(G.ball<0)orb(G.bx+.5,G.by+.5,.36);
+  const loosed=()=>{const q=view({x:G.bx,y:G.by});orb(q.x+.5,q.y+.5,.36)};
+  if(G.ball<0)loosed();
   const kit=[0,1].map(i=>kitOf(G.teams[i],G.kits[i]));
   for(const p of G.p){
     if(p.off)continue;
-    const x=p.x,y=p.y,k=kit[p.t],done=p.t===G.turn&&G.dice.length&&p.used>=(p.id===G.ball?2:1);
+    const{x,y}=view(p),k=kit[p.t],done=p.t===G.turn&&G.dice.length&&p.used>=(p.id===G.ball?2:1);
     c.globalAlpha=done?.5:1;
     if(p.id===G.sel)R(x,y,1,1,'#ffd23f');
     const look=p.look||k.look.split(' ')[p.id%11],hair=HAIR[look[0]],skin=SKIN[look[1]];
@@ -935,8 +942,8 @@ function draw(){
   }
   if(foggy){ // the fog covers pitch and players; what can be tapped is drawn over it
     fogs(s);marks();
-    const b=ball(),p=G.p[G.sel];
-    if(p&&b.id<0)orb(b.x+.5,b.y+.5,.36);else if(p)orb(Math.min(b.x+.92,W-.28),b.y+.82,.25);
+    const b=view(ball()),p=G.p[G.sel]&&view(G.p[G.sel]);
+    if(p&&G.ball<0)loosed();else if(p)orb(Math.min(b.x+.92,W-.28),b.y+.82,.25);
     if(p){c.strokeStyle='#ffd23f';c.lineWidth=3;box(p.x+.04,p.y+.04,.92,.92)}
   }
   // names: ball holder and selected player first; a name that would cover another is left out
@@ -944,17 +951,18 @@ function draw(){
   c.font=`${fs}px "IBM Plex Mono",Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';
   const rank=p=>p.id===G.ball?0:p.id===G.sel?1:tagged.has(p)?2:3;
   for(const p of G.p.filter(p=>!p.off&&(haze(p)<.6||tagged.has(p)||p.id===G.sel)).sort((a,b)=>rank(a)-rank(b))){
-    const w=c.measureText(p.name).width+4,h=fs*1.15,x=Math.min(Math.max((p.x+.5)*s-w/2,1),W*s-w-1);
-    const spots=[(p.y+1)*s];
-    if(!tagged.has(p))spots.push(p.y*s-h);
+    const q=view(p),w=c.measureText(p.name).width+4,h=fs*1.15,x=Math.min(Math.max((q.x+.5)*s-w/2,1),W*s-w-1);
+    const spots=[(q.y+1)*s];
+    if(!tagged.has(p))spots.push(q.y*s-h);
     const y=spots.find(y=>y>=0&&y+h<=H*s&&!put.some(b=>x<b.x+b.w&&b.x<x+w&&y<b.y+b.h&&b.y<y+h)
-      &&!G.p.some(o=>o!==p&&x<(o.x+.88)*s&&(o.x+.12)*s<x+w&&y<(o.y+.8)*s&&(o.y+.1)*s<y+h));
+      &&!G.p.some(u=>{const o=view(u);return u!==p&&x<(o.x+.88)*s&&(o.x+.12)*s<x+w&&y<(o.y+.8)*s&&(o.y+.1)*s<y+h}));
     if(y===undefined)continue;
     put.push({x,y,w,h});
     c.globalAlpha=tagged.has(p)||p.id===G.sel?1:1-haze(p)*.8;
     c.fillStyle=kit[p.t].label;c.fillRect(x,y,w,h);c.fillStyle='#fff';c.fillText(p.name,x+w/2,y+h/2+.5);c.globalAlpha=1;
   }
-  const tag=(p,pct,col,dash)=>{
+  const tag=(q,pct,col,dash)=>{
+    const p=view(q);
     c.strokeStyle=col;c.lineWidth=3;if(dash)c.setLineDash([s*.2,s*.13]);box(p.x+.04,p.y+.04,.92,.92);c.setLineDash([]);
     if(pct<.999){
       // above the player; on the top row there is no room, so beside
@@ -965,7 +973,7 @@ function draw(){
   t.pass.forEach(m=>tag(m.p,m.pct,m.kick?'#6a2c91':'#1446a0',m.long));
   t.duel.forEach(m=>tag(m.p,m.pct,'#c1121f'));
   c.strokeStyle='#c1121f';c.lineWidth=3;
-  for(const o of t.off){c.beginPath();c.moveTo(o.x*s,o.y*s);c.lineTo((o.x+1)*s,(o.y+1)*s);c.moveTo((o.x+1)*s,o.y*s);c.lineTo(o.x*s,(o.y+1)*s);c.stroke()}
+  for(const u of t.off){const o=view(u);c.beginPath();c.moveTo(o.x*s,o.y*s);c.lineTo((o.x+1)*s,(o.y+1)*s);c.moveTo((o.x+1)*s,o.y*s);c.lineTo(o.x*s,(o.y+1)*s);c.stroke()}
   ui();
 }
 // what to mark on the pitch: every choice for a person, only the chosen one for the computer
@@ -982,7 +990,7 @@ function ui(){
   const on=G.dice.length>0,p=G.p[G.sel];
   $('score').textContent=`${team(0).code} ${G.score[0]}-${G.score[1]} ${team(1).code}`;
   const short=matchMedia('(orientation:portrait) and (max-height:740px),(orientation:portrait) and (max-width:429px),(max-height:500px)').matches,to=team(G.pens?G.pens.t:G.turn),half=PERIOD[G.half-1],marks=t=>G.pens.res[t].map(k=>k?'●':'×').join('')||'-';
-  $('clock').textContent=G.pens?`${team(0).code} ${marks(0)}  ${team(1).code} ${marks(1)}`:G.stopped?here().stop.clock:G.over?'Full time':`${half}${short?'':','} ${minute()}': ${short?to.code:to.name}`+(G.turn?' ▼︎':' ▲︎');
+  $('clock').textContent=G.pens?`${team(0).code} ${marks(0)}  ${team(1).code} ${marks(1)}`:G.stopped?here().stop.clock:G.over?'Full time':`${half}${short?'':','} ${minute()}': ${short?to.code:to.name}`+((G.turn===1)!==flip()?' ▼︎':' ▲︎');
   let m=G.log[0];
   if(p&&G.look){const f=v=>(v/10).toFixed(1);m=`${p.name}: pace ${f(p.pace)}, drib ${f(p.drib)}, pass ${f(p.pass)}, shot ${f(p.shot)}, ${p.gk?'keep':'def'} ${f(p.def)}`}
   if(p&&G.look&&on&&p.gk&&p.id===G.ball&&canUse(p))m=`${p.name}: pass (blue) or kick long (purple) before this turn ends.`;
@@ -1010,9 +1018,9 @@ function ui(){
   dds();
   if(!busy)wake();
 }
-cv.addEventListener('click',e=>{if(bot())return;const r=cv.getBoundingClientRect();tap(Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H))});
+cv.addEventListener('click',e=>{if(bot())return;const r=cv.getBoundingClientRect();const q=view({x:Math.floor((e.clientX-r.left)/r.width*W),y:Math.floor((e.clientY-r.top)/r.height*H)});tap(q.x,q.y)});
 $('dice').addEventListener('click',e=>{const b=e.target.closest('button');if(b){G.die=+b.dataset.i;draw()}});
-$('shift').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.d)shift(...b.dataset.d.split(',').map(Number))});
+$('shift').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.d)shift(...b.dataset.d.split(',').map(v=>flip()?-v:+v)) /* the arrows are the screen's */});
 $('open').onclick=()=>$('ctl').classList.add('sh');$('close').onclick=()=>$('ctl').classList.remove('sh');addEventListener('resize',()=>G&&draw());
 $('roll').onclick=()=>{if(!bot())roll();else if(!G.rolled){G.rolled=true;draw()}};$('shoot').onclick=()=>canClear(G.p[G.sel])?clear():shoot();$('subs').onclick=()=>bench(true);$('no').onclick=()=>bench(false);$('yes').onclick=makeSub;$('son').onchange=offs;$('soff').onchange=compare;$('end').onclick=()=>G.ko||endTurn();$('reset').onclick=()=>{fresh();menu(false);draw()};$('menu').onclick=$('more').onclick=()=>menu(true);$('back').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);bench(false)}});
 Promise.all(['','bold '].map(w=>document.fonts?.load(w+'14px "IBM Plex Mono"'))).then(()=>G&&draw(),()=>{});
