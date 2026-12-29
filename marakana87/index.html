@@ -157,10 +157,10 @@ const SIDES=[
 // bench: number, name, pace, drib, pass, shot, def, look; the first is the reserve keeper. Only Pavlović is confirmed for this match.
 bench:[[12,'Davidović',7,7,8,5,10,'d1'],[13,'Marović',10,9,9,7,11,'d1'],[14,'Milojević',10,10,11,9,9,'d1'],[15,'Pavlović',12,11,9,11,7,'d1'],[16,'Nikolić',11,11,10,10,8,'d1']],
 look:'k1 d1 d1 b1 d1 d1 b1 d1 d1 b1 k1',shirt:'#d11f2d',stripe:'#fff',edge:'#d11f2d',num:'#fff',shorts:'#d11f2d',gk:'#e8392c',gkStripe:'#15171c',gkShorts:'#15171c',label:'#a3142ae6',tone:'red',squad:[
-  [1,'Stojanović',6,19,7,7,8,5,13],[3,'Radovanović',8,15,10,8,9,6,13],[2,'Krivokapić',4,15,10,8,9,6,13],
-  [5,'Elsner',6,16,9,9,11,7,13],[4,'Bračun',1,13,11,10,11,8,11],[6,'Janković',4,13,10,11,12,13,11],
-  [7,'Đurović',11,13,11,11,11,10,11],[8,'Đurovski',8,13,10,12,12,12,10],[10,'Stojković',6,12,11,14,14,12,8],
-  [9,'Cvetković',8,11,14,12,9,14,7],[11,'Mrkela',3,11,12,12,10,11,7]]},
+  [1,'Stojanović',6,19,7,7,8,5,13],[3,'Radovanović',7,15,10,8,9,6,13],[2,'Krivokapić',5,15,10,8,9,6,13],
+  [5,'Elsner',6,16,9,9,11,7,13],[4,'Bračun',1,14,11,10,11,8,11],[6,'Janković',4,13,10,11,12,13,11],
+  [7,'Đurović',11,14,11,11,11,10,11],[8,'Đurovski',8,13,10,12,12,12,10],[10,'Stojković',6,12,11,14,14,12,8],
+  [9,'Cvetković',9,11,14,12,9,14,7],[11,'Mrkela',3,11,12,12,10,11,7]]},
 {name:'Real Madrid',code:'RMA',
 // only Martín Vázquez and Juanito are confirmed for this match
 bench:[[13,'Ochotorena',7,7,8,5,11,'d1'],[12,'Mino',9,8,9,6,11,'d1'],[14,'M. Vázquez',10,12,13,11,8,'d1'],[15,'Juanito',11,13,11,12,7,'d1'],[16,'Pardeza',13,12,9,11,6,'d1']],
@@ -415,7 +415,7 @@ function shotInfo(p){
   const lane=blockers(p,{x:Math.min(7,Math.max(5,p.x)),y:gy}).filter(k=>!k.bonus&&!k.o.gk).map(k=>k.o);
   const near=foes(p.t).filter(o=>!o.gk&&!lane.includes(o)&&cheb(o,p)===1).length;
   const pen=Math.max(Math.floor(dist/3),dist-3)+near+2*lane.length;
-  const far=dist>(thick()?SIGHT:RANGE-1), // RANGE counts the shooter's square: the 1st is on the goal line, so dist 0
+  const far=dist>(thick()?SIGHT:RANGE)-1, // RANGE counts the shooter's square: the 1st is on the goal line, so dist 0
     blocked=lane.some(o=>cheb(o,p)===1); // an outfielder on the next square of the line stops any shot
   return{ok:!far&&!blocked,blocked:!far&&blocked,gk,pen,pct:odds(p.shot,gk.def,pen)};
 }
@@ -1114,7 +1114,7 @@ drop.onkeydown=e=>{
   if(k!==undefined){e.preventDefault();a[Math.max(0,Math.min(a.length-1,k))].focus()}
   else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();shut(true)}
 };
-// ---- Crowd sound, only in a game that loads sound.js. It starts with the first tap after PRESS START, because browsers
+// ---- Sound: the whistle everywhere, the crowd in a game that loads sound.js. It starts with the first tap after PRESS START, because browsers
 // allow no sound before a tap, and pauses when the game is out of sight
 let soundOn=true,ac,vol,out,roars=[],lastRoar=-1,roarEnd=0,murmur,sighed,clapped,cry;try{soundOn=localStorage.getItem('crowd')!=='off'}catch{}
 const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer;
@@ -1122,7 +1122,7 @@ const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer;
 // The loop is turned down under either, and only one reaction plays at a time
 const hush=()=>{try{cry?.stop()}catch{}cry=null;roarEnd=0};
 function roar(code){
-  if(!ac||!soundOn||document.hidden)return;
+  if(!ac||!soundOn||document.hidden||!window.TERRACE)return;
   const home=code===TERRACE.home;let buf=murmur;
   if(home){const have=roars.map((b,i)=>i).filter(i=>roars[i]&&(roars.length<2||i!==lastRoar));if(!have.length)return;
     lastRoar=have[Math.floor(Math.random()*have.length)];buf=roars[lastRoar]}
@@ -1134,7 +1134,7 @@ function roar(code){
 }
 // when a goalkeeper saves a shot or a penalty: relieved clapping for the home side's, the gasp and sigh for the guests'
 function saved(code){
-  if(!ac||!soundOn||document.hidden)return;
+  if(!ac||!soundOn||document.hidden||!window.TERRACE)return;
   const home=code===TERRACE.home,buf=home?clapped:sighed;
   if(!buf)return;
   hush();
@@ -1163,21 +1163,22 @@ function revive(){
   crowd();
 }
 function crowd(){
-  if(!window.TERRACE||!G)return;
+  if(!G)return;
+  const T=window.TERRACE||{}; // a game without samples still has the whistle
   const want=soundOn&&G.rolled;
   if(!ac){
     if(!want)return;
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     ac=new A;out=ac.createGain();out.connect(ac.destination);
-    (TERRACE.goals||[]).forEach((g,i)=>ac.decodeAudioData(bytes(g),buf=>roars[i]=buf));
-    if(TERRACE.away)ac.decodeAudioData(bytes(TERRACE.away),buf=>murmur=buf);
-    if(TERRACE.sigh)ac.decodeAudioData(bytes(TERRACE.sigh),buf=>sighed=buf);
-    if(TERRACE.clap)ac.decodeAudioData(bytes(TERRACE.clap),buf=>clapped=buf);
+    (T.goals||[]).forEach((g,i)=>ac.decodeAudioData(bytes(g),buf=>roars[i]=buf));
+    if(T.away)ac.decodeAudioData(bytes(T.away),buf=>murmur=buf);
+    if(T.sigh)ac.decodeAudioData(bytes(T.sigh),buf=>sighed=buf);
+    if(T.clap)ac.decodeAudioData(bytes(T.clap),buf=>clapped=buf);
     vol=ac.createGain();vol.gain.value=0;vol.connect(out);
     const me=ac;
-    ac.decodeAudioData(bytes(TERRACE.src),buf=>{
+    if(T.src)ac.decodeAudioData(bytes(T.src),buf=>{
       if(me!==ac)return; // replaced while decoding
-      const n=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=TERRACE.skip;n.loopEnd=TERRACE.skip+TERRACE.len;n.connect(vol);n.start(0,TERRACE.skip)});
+      const n=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=T.skip;n.loopEnd=T.skip+T.len;n.connect(vol);n.start(0,T.skip)});
   }
   if(want&&!document.hidden&&ac.state!=='running')ac.resume();
   if(want&&!G.begun){G.begun=true;if(G.half===1&&!G.n)whistle()} // the kick-off
@@ -1186,7 +1187,7 @@ function crowd(){
   if(!want)hush();
   vol.gain.cancelScheduledValues(ac.currentTime);vol.gain.setTargetAtTime(want?.45:0,ac.currentTime,.4);
 }
-if(window.TERRACE){
+{
   const b=$('snd'),label=()=>b.textContent=`Sound: ${soundOn?'on':'off'}`;b.hidden=false;label();
   b.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('crowd',soundOn?'on':'off')}catch{}label()};
   addEventListener('click',crowd); // runs after the button's own action, still inside the tap
