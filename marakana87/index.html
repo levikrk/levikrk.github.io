@@ -140,6 +140,11 @@ header{grid-template-rows:auto auto auto}}
 @keyframes insert-coin{50%{color:transparent}}
 #snd{grid-column:1/-1}
 
+/* team plans: one row more before a two-player match; at half-time short phones need the second row */
+#panel.pre.tall #slot{height:calc(3*var(--row) + 2*var(--gap))}#panel.pre.tall #msg{display:none}#panel.tall #go{flex:none;height:var(--row)}
+@media(orientation:portrait) and (max-height:740px){#panel.mid #msg{display:none}#panel.mid #slot{height:calc(2*var(--row) + var(--gap))}#panel.pre.tall #slot{height:calc(3*var(--row) + 2*var(--gap))}}
+#go #swap+.dd{background:var(--btn);box-shadow:inset -3px -3px 0 color-mix(in srgb,var(--btn),#000 40%);padding:0 3px 3px 0;text-align:center;font-size:13px}#go #swap+.dd:disabled{background:var(--dim)}#swap+.dd:not([hidden])~#roll{grid-column:span 3}
+
 </style>
 <style>
 :root{--bg:#400000;--bg2:#470000;--ink:#fff6f6;--btn:#ecc4c9;--dim:#b87f88}
@@ -157,19 +162,22 @@ const SIDES=[
 // bench: number, name, pace, drib, pass, shot, def, look; the first is the reserve keeper. Only Pavlović is confirmed for this match.
 bench:[[12,'Davidović',7,7,8,5,10,'d1'],[13,'Marović',10,9,9,7,11,'d1'],[14,'Milojević',10,10,11,9,9,'d1'],[15,'Pavlović',12,11,9,11,7,'d1'],[16,'Nikolić',11,11,10,10,8,'d1']],
 look:'k1 d1 d1 b1 d1 d1 b1 d1 d1 b1 k1',shirt:'#d11f2d',stripe:'#fff',edge:'#d11f2d',num:'#fff',shorts:'#d11f2d',gk:'#e8392c',gkStripe:'#15171c',gkShorts:'#15171c',label:'#a3142ae6',tone:'red',squad:[
-  [1,'Stojanović',6,19,7,7,8,5,13],[3,'Radovanović',7,15,10,8,9,6,13],[2,'Krivokapić',5,15,10,8,9,6,13],
-  [5,'Elsner',6,16,9,9,11,7,13],[4,'Bračun',2,14,11,10,11,8,11],[6,'Janković',4,13,10,11,12,13,11],
-  [7,'Đurović',10,14,11,11,11,10,11],[8,'Đurovski',8,13,10,12,12,12,10],[10,'Stojković',6,12,11,14,14,12,8],
-  [9,'Cvetković',9,11,14,12,9,14,7],[11,'Mrkela',3,11,12,12,10,11,7]]},
+  [1,'Stojanović',6,19,7,7,8,5,13],[3,'Radovanović',7,15,10,8,9,6,12],[2,'Krivokapić',5,15,10,8,9,6,13],
+  [5,'Elsner',6,16,9,9,11,7,13],[4,'Bračun',2,14,11,10,11,8,11],[6,'Janković',4,13,10,11,12,13,10],
+  [7,'Đurović',10,14,11,11,11,10,11],[8,'Đurovski',8,13,10,12,12,11,9],[10,'Stojković',6,12,11,14,14,12,8],
+  [9,'Cvetković',9,11,16,12,9,13,7],[11,'Mrkela',3,11,12,12,10,10,7]]},
 {name:'Real Madrid',code:'RMA',
 // only Martín Vázquez and Juanito are confirmed for this match
 bench:[[13,'Ochotorena',7,7,8,5,11,'d1'],[12,'Mino',9,8,9,6,11,'d1'],[14,'M. Vázquez',10,12,13,11,8,'d1'],[15,'Juanito',11,13,11,12,7,'d1'],[16,'Pardeza',13,12,9,11,6,'d1']],
 look:'d1 d1 d1 b1 d2 d1 d1 b1 b1 k2 d1',shirt:'#fff',num:'#2a2350',shorts:'#fff',gk:'#b4c3dd',gkNum:'#2a2350',gkShorts:'#15171c',label:'#2e2470e6',tone:'white',squad:[
   [1,'Buyo',6,19,8,7,8,5,12],[2,'Chendo',11,15,11,9,9,7,13],[5,'Sanchís',8,15,11,9,11,9,13],
   [4,'Salguero',6,16,9,7,9,8,12],[3,'Camacho',3,15,10,9,10,8,13],[7,'Solana',7,14,10,8,9,7,11],
-  [8,'Míchel',10,12,11,12,14,12,8],[10,'Gallego',5,13,9,10,13,11,11],[6,'Gordillo',1,12,12,12,12,10,10],
-  [9,'Sánchez',7,11,12,12,10,15,7],[11,'Valdano',4,11,11,11,10,13,8]]}];
-const MATCH={title:'Marakana 87',year:1987,teams:SIDES,starts:[{teams:[0,1],day:{date:'4 March 1987',time:['5:30 pm', '6:30 pm'],temp:[-8, -10],sky:['clear', 'clear'],rain:'dry',wind:'light wind',pitch:'frozen'}}],
+  [8,'Míchel',10,12,11,13,15,13,9],[10,'Gallego',5,13,9,11,14,12,12],[6,'Gordillo',1,12,12,13,13,11,11],
+  [9,'Sánchez',7,11,12,13,11,16,8],[11,'Valdano',4,11,11,12,11,14,9]]}];
+const MATCH={title:'Marakana 87',year:1987,range:6,teams:SIDES, // range: the longest shot, in squares
+// through: balls into space behind the defence. plan: each side's plan in each half, after the real match. tired: a side that slows down after half-time
+through:true,plan:[['counter','deep'],['high','even']],tired:{t:0,pace:1},
+starts:[{teams:[0,1],day:{date:'4 March 1987',time:['5:30 pm', '6:30 pm'],temp:[-8, -10],sky:['clear', 'clear'],rain:'dry',wind:'light wind',pitch:'frozen'}}],
 // a frozen winter pitch: flat olive green, frost marks, snow left along the touchlines; fixed places, after the match video
 pitches:[{id:'winter',label:'Marakana, March 1987',mow:({R,W,H})=>{
   R(0,0,W,H,'#737c3f');
@@ -184,7 +192,7 @@ pitches:[{id:'winter',label:'Marakana, March 1987',mow:({R,W,H})=>{
     R(side?d:W-d-w,y,w,.06+rnd(i+.13)*.07,rnd(i+.41)<.3?'#eef1f0a0':'#eef1f066');
   }
 }}],
-rules:'<p><b>First leg:</b> a draw after 90 minutes stands. The real match ended 4-2. Real Madrid won the return 2-0 and went through on away goals.</p>'};
+rules:'<p><b>First leg:</b> a draw after 90 minutes stands. The real match ended 4-2. Real Madrid won the return 2-0 and went through on away goals.</p><p><b>Tired legs:</b> as in the real match, Crvena zvezda slow down a little after half-time. Substitutes are fresh.</p>'};
 
 </script>
 <script>
@@ -203,15 +211,24 @@ TERRACE.clap='SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAAAAAAA//tQwA
 // The engine: every rule, the drawing and the controls. The same file goes in every game.
 // What belongs to one game (teams, pitches, ties, fog, texts) is in its match.js, as MATCH; its colours are in index.html.
 MATCH.order??=MATCH.starts.map((s,i)=>i); // the order of the starts in the picker; the first one opens the game
+// Team plans, only in a game whose match.js gives plan: the plan of each side in each half. back, mid and front are the squares
+// a computer side holds its lines higher (+) or deeper (-) in play; line gives a player's starting row at every kick-off.
+// hold: how many squares from their own goal line the defenders settle, see settle(). Against a side whose plan has them,
+// turn: a runner's start on its defenders, alone: extra shot bonus when clean through, late: they cannot tackle a runner in the turn he is sent through
+const PLANS={
+  high:{name:'High line',back:5,mid:2,hold:8,turn:3,alone:2,late:true,line:y=>y>=15?13:y>=13?12:y},
+  even:{name:'Balanced',back:1,mid:1,hold:5,line:y=>y>=15?y-1:y<=11?y+1:y},
+  counter:{name:'Counter',front:2,hold:4,stay:true},
+  deep:{name:'Deep',back:-1,mid:-1,hold:3,line:y=>y<14?y+1:y}};
 document.querySelector('main').innerHTML=`<div id="turn" role="status"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><path d="M30 10h36v76H30zM36 16v64h24V16zM42 70h12v6H42z" fill="currentColor" fill-rule="evenodd"/></svg><b>Flip to portrait to play</b><span>Match paused.</span></div>
 <header><h1 id="day"></h1><div id="sky"></div><div id="score"></div><div id="clock"></div><button id="menu">Menu</button></header>
 <div id="field"><canvas id="pitch" aria-label="Pitch, 13 by 20 squares"></canvas></div>
 <section id="panel">
 <div id="msg" aria-live="polite"></div>
 <div id="slot">
-<div class="row" id="pick">${MATCH.choose?'<select id="t0" aria-label="Team attacking up"></select><select id="t1" aria-label="Team attacking down"></select>':MATCH.starts.length<2?'':`<select id="when" aria-label="Which match">${MATCH.order.map(i=>`<option value="${i}">${MATCH.starts[i].label}</option>`).join('')}</select>`}<select id="who" data-head="Match select" aria-label="Match select"><optgroup label="Players"><option value="">2P</option><option value="1p">1P</option></optgroup><optgroup label="Vs CPU">${[0,1].flatMap(t=>['easy','normal'].map((l,i)=>{const k=MATCH.teams[MATCH.starts[MATCH.order[0]].teams[t]];return`<option value="${1-t}${i}">${k.code} - ${l}</option>`})).join('')}</optgroup></select></div>
+<div class="row" id="pick">${MATCH.choose?'<select id="t0" aria-label="Team attacking up"></select><select id="t1" aria-label="Team attacking down"></select>':MATCH.starts.length<2?'':`<select id="when" aria-label="Which match">${MATCH.order.map(i=>`<option value="${i}">${MATCH.starts[i].label}</option>`).join('')}</select>`}<select id="who" data-head="Match select" aria-label="Match select"><optgroup label="Players"><option value="">2P</option><option value="1p">1P</option></optgroup><optgroup label="Vs CPU">${[0,1].flatMap(t=>['easy','normal'].map((l,i)=>{const k=MATCH.teams[MATCH.starts[MATCH.order[0]].teams[t]];return`<option value="${1-t}${i}">${k.code} - ${l}</option>`})).join('')}</optgroup></select>${MATCH.plan?[0,1].map(t=>`<select id="plan${t}" aria-label="Team plan">${Object.entries(PLANS).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('')}</select>`).join(''):''}</div>
 <div class="row" id="spot" hidden><select id="taker" aria-label="Penalty taker"></select><button id="kick"></button></div>
-<div class="row" id="go">${MATCH.choose?'<button id="kits">Kits</button>':''}<button id="subs"></button><button id="roll"></button></div>
+<div class="row" id="go">${MATCH.choose?'<button id="kits">Kits</button>':''}<button id="subs"></button>${MATCH.plan?`<select id="swap" aria-label="Change the team plan">${Object.entries(PLANS).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('')}</select>`:''}<button id="roll"></button></div>
 <div id="ctl">
 <div class="row" id="main"><div id="dice"></div><button id="shoot">Shoot</button><button id="open" aria-label="Move formation">Forma&shy;tion</button><button id="end">End turn</button></div>
 <div class="row" id="shift"><span>Move forma&shy;tion</span><button data-d="0,-1" aria-label="Move formation up"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9.5 8.5H.5Z" transform="rotate(0 5 5)"/></svg></button><button data-d="0,1" aria-label="Move formation down"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9.5 8.5H.5Z" transform="rotate(180 5 5)"/></svg></button><button data-d="-1,0" aria-label="Move formation left"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9.5 8.5H.5Z" transform="rotate(270 5 5)"/></svg></button><button data-d="1,0" aria-label="Move formation right"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9.5 8.5H.5Z" transform="rotate(90 5 5)"/></svg></button><button id="close">Back</button></div>
@@ -238,11 +255,12 @@ ${MATCH.pitches.length>1?`<label style="display:block;margin-top:12px">Pitch<sel
 <p><b>Yellow square:</b> move here. With the ball, a run stops next to an opponent. Without it, players run past opponents, but each square beside one slows them by a step.</p>
 <p><b>Orange square:</b> move here with the ball, but an opponent may steal it.</p>
 <p><b>Blue ring:</b> pass. The blue line shows the range. A dashed ring is just beyond it: with an opponent within 2 squares, the ball runs loose.</p>
-<p><b>Purple ring:</b> the goalkeeper's long kick, often inaccurate.</p>
+${MATCH.through?`<p><b>Blue square:</b> through ball into the space behind the last defender. A teammate who gets there first runs on to it and can go on with the dice left. A miss goes to the nearest opponent.</p>
+`:''}<p><b>Purple ring:</b> the goalkeeper's long kick, often inaccurate.</p>
 <p><b>Red ring:</b> dribble past this opponent, or tackle him.</p>
 <p><b>Red cross:</b> offside.</p>
 <h3>Buttons</h3>
-<p><b>Shoot:</b> from up to 7 squares. No shot while an opposing outfielder stands on the next square towards goal. Distance and defenders in the way lower the chance. The turn ends, unless the goalkeeper parries.</p>
+<p><b>Shoot:</b> from up to ${MATCH.range||7} squares. No shot while an opposing outfielder stands on the next square towards goal. Distance and defenders in the way lower the chance.${MATCH.through?' With only the goalkeeper to beat it is higher.':''} The turn ends, unless the goalkeeper parries.</p>
 <p><b>Clear:</b> replaces Shoot in your own half. Very inaccurate: the ball can go anywhere upfield or into touch. Near a touchline or your goal line it goes straight out, and your turn ends. In your own third the ball must not be held past the turn: it is cleared automatically.</p>
 <p><b>Move formation:</b> once a turn, free. Moves all unused outfielders without the ball 1 square.</p>
 <p><b>Subs:</b> two per team, before you roll.</p>
@@ -255,7 +273,9 @@ ${MATCH.pitches.length>1?`<label style="display:block;margin-top:12px">Pitch<sel
 ${MATCH.intro||''}
 <p><b>Single player:</b> before the first roll, pick your team and easy or normal. The menu pauses the computer.</p>
 <p><b>Ends:</b> the teams change ends at half-time.</p>
-<p><b>Clock:</b> one roll by each team is 5 minutes. A half is 9 rolls each${MATCH.firstLeg||MATCH.knockout?', a half of extra time 3':''}.</p>
+${MATCH.plan?`<p><b>Team plan:</b> pick one before the match and one at half-time. The first choice shown is what the real team did. It sets where the team lines up at each kick-off. After each of your turns, defenders you did not use step one square towards the plan’s line, the dashed yellow one, but not if you used Move formation. You can change the plan once a half, before a roll.</p>
+<p><b>High line:</b> presses the opponent back, but through balls behind it are more dangerous. <b>Counter:</b> the forwards also wait beside the last defender. <b>Deep:</b> little space behind, but the opponent comes closer.</p>
+`:''}<p><b>Clock:</b> one roll by each team is 5 minutes. A half is 9 rolls each${MATCH.firstLeg||MATCH.knockout?', a half of extra time 3':''}.</p>
 ${MATCH.rules||''}
 <div id="days"></div>
 ${MATCH.firstLeg||MATCH.knockout?`<p><b>Penalties:</b> pick a taker, then shoot. Best of five, then sudden death.</p>`:''}
@@ -314,9 +334,12 @@ function swap(u){
   Object.assign(G.p[u.t*11+u.slot],{n,name,pace,drib,pass,shot,def,look});
 }
 const subsLeft=t=>SUBS-G.subs.filter(u=>u.t===t).length;
+const planOf=t=>PLANS[G.plan?.[t]]||{},row=(t,y,i)=>i&&planOf(t).line?.(y)||y;
 function kickoff(t){
-  G.set=null;  G.p=G.teams.flatMap((k,t)=>TEAMS[k].squad.map((r,i)=>({id:t*11+i,t,gk:i===0,n:r[0],name:r[1],x:t?W-1-r[2]:r[2],y:t?H-1-r[3]:r[3],pace:r[4],drib:r[5],pass:r[6],shot:r[7],def:r[8],used:0})));
+  G.set=null;  G.p=G.teams.flatMap((k,t)=>TEAMS[k].squad.map((r,i)=>({id:t*11+i,t,gk:i===0,n:r[0],name:r[1],x:t?W-1-r[2]:r[2],y:t?H-1-row(t,r[3],i):row(t,r[3],i),pace:r[4],drib:r[5],pass:r[6],shot:r[7],def:r[8],used:0})));
   G.subs.forEach(swap);
+  const tired=MATCH.tired; // {t,pace}: this side is slower after half-time; its substitutes are fresh
+  if(tired&&G.half>1)for(const p of G.p)if(p.t===tired.t&&!p.gk&&!G.subs.some(u=>u.t===p.t&&u.slot===p.id%11))p.pace-=tired.pace;
   G.ball=t*11+KICKER;Object.assign(ball(),{x:6,y:t?H/2-1:H/2});G.turn=t;G.ko=true;
   // 1980s kick-off: a partner beside the kicker, opponents outside the centre circle
   const m=G.p[t*11+PARTNER];m.x=m.x<6?5:7;m.y=ball().y;
@@ -328,7 +351,7 @@ function fresh(o={}){
   clearTimeout(thaw);still=0;
   const start=o.start??G?.start??MATCH.order[0],teams=o.teams||(o.start==null&&G?.teams)||MATCH.starts[start].teams,kits=(!o.teams&&G?.kits)||autoKits(teams);
   const cpu=o.cpu!==undefined?o.cpu:G?G.cpu||null:{side:1,level:1}; // a first visit starts as single player, with the team attacking up, normalplan=null;
-  G={h:H,start,teams,kits,cpu,subs:[],rolled:false,score:[0,0],half:1,n:0,dice:[],die:-1,sel:-1,shifted:false,over:false,stopped:false,pens:null,log:[]};
+  G={h:H,start,teams,kits,cpu,subs:[],rolled:false,score:[0,0],half:1,n:0,dice:[],die:-1,sel:-1,shifted:false,over:false,stopped:false,pens:null,log:[],plan:MATCH.plan?.map(p=>p[0]),wait:false,run:-1,changed:[0,0]};
   kickoff(first());say(`${team(first()).name} kick off.`);
 }
 function say(m){G.look=false;G.note='';G.log.unshift(m);G.log.length=Math.min(G.log.length,60)}
@@ -344,7 +367,7 @@ function duel(a,sa,b,sb,pen=0){
   return{win:u>v,close:Math.abs(u-v)<20,txt:`${a.name} ${(u/10).toFixed(1)} v ${b.name} ${(v/10).toFixed(1)}`};
 }
 // best nearby thief when a ball holder stops at square q; steals roll at -2
-function thief(p,q){return foes(p.t).filter(o=>!o.gk&&cheb(o,q)===1).sort((a,b)=>b.def-a.def)[0]}
+function thief(p,q){if(p.id===G.run)return;return foes(p.t).filter(o=>!o.gk&&cheb(o,q)===1).sort((a,b)=>b.def-a.def)[0]}
 const STEAL=2;
 // a pass is on target when 2d6*pass reaches 2 + half the distance
 const need=(a,b)=>20+5*cheb(a,b);
@@ -372,8 +395,9 @@ const GOOD=11,NEAR=3; // def needed to steal beside the lane, and the passer's b
 function canUse(p){return (!G.ko||p.id===G.ball)&&G.dice.length&&G.die>=0&&p.t===G.turn&&p.used<(p.id===G.ball?2:1)}
 // squares p can run to. With the ball he is stopped on the first square next to an opponent. Without it he runs past
 // opponents, but leaving a square next to one costs an extra step; he goes round occupied squares.
-const RANGE=7,DRAG=1; // the longest shot, in squares; the extra step
-function reach(p,die,max=Math.max(1,Math.round(die*p.pace*.08)),f=foes(p.t)){
+const ALONE=2; // the bonus of a shot when clean through
+const RANGE=MATCH.range||7,DRAG=1; // the longest shot, in squares; the extra step
+function reach(p,die,max=Math.max(1,Math.round(die*p.pace*.08)),f=p.id===G.run&&p.id===G.ball?[]:foes(p.t)){
   const has=p.id===G.ball,best=new Map([[p.x+','+p.y,0]]),q=[[p.x,p.y,0]],out=[];
   while(q.length){
     q.sort((a,b)=>a[2]-b[2]);
@@ -414,8 +438,9 @@ function shotInfo(p){
   const gy=p.t?H-1:0,dist=Math.max(Math.abs(p.y-gy),Math.abs(p.x-6)-1),gk=foes(p.t).find(o=>o.gk);
   const lane=blockers(p,{x:Math.min(7,Math.max(5,p.x)),y:gy}).filter(k=>!k.bonus&&!k.o.gk).map(k=>k.o);
   const near=foes(p.t).filter(o=>!o.gk&&!lane.includes(o)&&cheb(o,p)===1).length;
-  const pen=Math.max(Math.floor(dist/3),dist-3)+near+2*lane.length;
-  const far=dist>(thick()?SIGHT:RANGE)-1, // RANGE counts the shooter's square: the 1st is on the goal line, so dist 0
+  const alone=MATCH.through&&!foes(p.t).some(o=>!o.gk&&(p.t?o.y>=p.y:o.y<=p.y)); // clean through, only the goalkeeper to beat
+  const pen=Math.max(Math.floor(dist/3),dist-3)+near+2*lane.length-(alone?ALONE+(planOf(1-p.t).alone||0):0);
+  const far=dist>(thick()?Math.min(SIGHT,RANGE):RANGE)-1, // RANGE counts the shooter's square: the 1st is on the goal line, so dist 0
     blocked=lane.some(o=>cheb(o,p)===1); // an outfielder on the next square of the line stops any shot
   return{ok:!far&&!blocked,blocked:!far&&blocked,gk,pen,pct:odds(p.shot,gk.def,pen)};
 }
@@ -426,8 +451,29 @@ function chaser(){
   const p=G.p[G.chase.id];
   return reach(p,0,CHASE,[]).some(m=>loose(m.x,m.y))?p:null;
 }
+// Through ball (MATCH.through): a pass to an empty square behind the last outfield defender, for an onside teammate who gets
+// there before any of them, not too near the goalkeeper. At most two squares for each runner: the likeliest and the deepest.
+const TURN=1; // the runner's start on defenders, in squares: they have to turn round
+function gaps(p,range,busy){
+  const s=p.t?1:-1,out=[];
+  for(const m of G.p){
+    if(m.t!==p.t||m===p||m.gk||m.off||offside(m,p))continue;
+    const f=[];
+    for(let k=2;k<=7;k++)for(let dx=-2;dx<3;dx++){
+      const q={x:m.x+dx,y:m.y+s*k};
+      if(q.x<0||q.x>=W||q.y<1||q.y>=H-1||(p.t?q.y<H/2:q.y>=H/2)||at(q.x,q.y)||cheb(q,p)>range+STRETCH||busy.some(v=>v.x===q.x&&v.y===q.y))continue;
+      if(foes(p.t).some(o=>o.gk?cheb(o,q)<=2:o.y*s>q.y*s||(cheb(o,q)+(planOf(o.t).turn||TURN))/o.pace<=cheb(m,q)/m.pace))continue;
+      f.push({...q,p:m,k,pct:cuts(p,q).reduce((c,o)=>c*odds(p.pass,o.def),accuracy(p,q))});
+    }
+    if(!f.length)continue;
+    const a=f.reduce((a,b)=>b.pct>a.pct?b:a),b=f.reduce((a,b)=>b.k>a.k||b.k===a.k&&b.pct>a.pct?b:a);
+    for(const g of a===b?[a]:[a,b])if(!out.some(o=>o.x===g.x&&o.y===g.y))out.push(g);
+  }
+  return out;
+}
+const cuts=(p,q)=>blockers(p,q).filter(k=>!k.o.gk&&!k.bonus).map(k=>k.o); // only opponents right on the line
 function targets(){
-  const p=G.p[G.sel],r={move:[],pass:[],off:[],duel:[]},ch=chaser();
+  const p=G.p[G.sel],r={move:[],pass:[],off:[],duel:[],gap:[]},ch=chaser();
   if(ch&&(!p||p===ch)){r.move.push({x:G.bx,y:G.by});return r}
   if(!p||!canUse(p))return r;
   const die=G.dice[G.die].v,has=p.id===G.ball;
@@ -446,6 +492,7 @@ function targets(){
       else if(kick)r.pass.push({p:m,kick,pct:accuracy(p,m,KICK.extra)});
       else r.pass.push({p:m,long,pct:blockers(p,m).reduce((c,k)=>c*odds(p.pass,k.o.def,-k.bonus),accuracy(p,m))});
     }
+    if(MATCH.through&&!set&&!p.gk)r.gap=gaps(p,range,r.move);
     if(!set)for(const o of foes(p.t))if(!o.gk&&cheb(o,p)===1)r.duel.push({p:o,pct:odds(p.drib,o.def)});
   }else{
     const c=ball();
@@ -487,6 +534,17 @@ function play(x,y){
         G.note=`${p.name} has run.`;
         if(b.t===G.turn&&canUse(b))G.note=offside(p,b)?`${p.name} has run, but is offside for a pass from ${b.name}.`:`${p.name} has run. To pass to him, tap ${b.name}, then ${p.name}.`;
       }
+      return draw();
+    }
+    const g=t.gap.find(m=>m.x===x&&m.y===y);
+    if(g){
+      const m=g.p;let cut=null,txt='';
+      for(const o of cuts(p,g)){const d=duel(p,'pass',o,'def');txt=d.txt;if(!d.win){cut=o;break}}
+      const v=(d6()+d6())*p.pass,n=need(p,g),nums=`${(v/10).toFixed(1)}, needed ${(n/10).toFixed(1)}`;
+      spend(p);
+      if(cut){G.ball=cut.id;say(`${cut.name} cuts out the through ball! ${txt}`)}
+      else if(v>=n){m.x=x;m.y=y;m.used=0;G.ball=m.id;if(planOf(1-p.t).late)G.run=m.id;say(`${p.name} plays ${m.name} through! ${nums}`)}
+      else{const o=foes(p.t).sort((a,b)=>cheb(a,g)-cheb(b,g))[0];G.ball=o.id;say(`Through ball too heavy: ${o.name} gets it. ${nums}`)}
       return draw();
     }
     const ps=t.pass.find(m=>m.p===who);
@@ -635,12 +693,30 @@ function punt(p){
 const BREAK=5000;let still=0,thaw=0;
 function interval(){
   draw();$('msg').textContent=`${G.log[0]||''} Half-time.`;still=1;
-  thaw=setTimeout(()=>{still=0;whistle();draw()},BREAK);
+  G.wait=!!MATCH.plan; // the plans for the next half are picked, then a button starts it
+  if(MATCH.plan)G.plan=G.plan.map((k,t)=>k===MATCH.plan[t][0]?MATCH.plan[t][1]:k);
+  thaw=setTimeout(()=>{still=0;if(!G.wait)whistle();draw()},BREAK);
 }
 addEventListener('click',e=>{if(still){e.stopImmediatePropagation();e.preventDefault()}},true);
+// The plan in play: when a side's turn ends, each defender it did not use moves one square towards the plan's line, never
+// ahead of the ball; on Counter the forwards move towards the last defender. Not after Move formation, a goal, or a ball out of play.
+const DEF=y=>y>=15,FWD=y=>y<=11;
+function lineOf(t){const b=ball(),d=t?b.y:H-1-b.y;return Math.max(1,Math.min(planOf(t).hold,d-1))}
+function settle(t){
+  const n=planOf(t);
+  if(!n.hold||G.ko||G.set||G.shifted)return;
+  const back=lineOf(t),last=foes(t).map(p=>t?p.y:H-1-p.y).sort((a,b)=>b-a)[1],front=Math.min(13,Math.max(H/2,last));
+  for(const p of G.p){
+    if(p.t!==t||p.gk||p.off||p.used||p.id===G.ball)continue;
+    const y=team(t).squad[p.id%11][3],to=DEF(y)?back:n.stay&&FWD(y)?front:-1;if(to<0)continue;
+    const d=Math.sign(to-(t?p.y:H-1-p.y)),q=p.y+(t?d:-d);
+    if(d&&!at(p.x,q)&&!loose(p.x,q))p.y=q;
+  }
+}
 function endTurn(){
   const c=ball(); // nobody may sit on it at the back: the goalkeeper kicks it, anyone else in his own third clears it
   if(c.t===G.turn&&!G.ko){if(c.gk)punt(c);else if(depth(c)<BACK&&hoof(c,true))return}
+  settle(G.turn);G.run=-1;
   if(G.set?.t===G.turn)G.set=null;
   G.chase=null;G.n++;G.dice=[];G.die=G.sel=-1;G.shifted=false;G.p.forEach(p=>p.used=0);G.turn=1-G.turn;
   const st=here().stop;
@@ -747,7 +823,7 @@ function value(t,n){
 }
 // where a player belongs: his place in the line-up, pushed up or back and across with the ball
 function home(p){
-  const r=team(p.t).squad[p.id%11],b=ball(),bd=p.t?b.y:H-1-b.y,d=Math.min(17,Math.max(1,(H-1-r[3])*1.25+(bd-7)*.65)),x=p.t?W-1-r[2]:r[2];
+  const r=team(p.t).squad[p.id%11],b=ball(),bd=p.t?b.y:H-1-b.y,n=planOf(p.t),d=Math.min(17,Math.max(1,(H-1-r[3])*1.25+(bd-7)*.65+((r[3]>=14?n.back:r[3]<=11?n.front:n.mid)||0))),x=p.t?W-1-r[2]:r[2];
   return{x:x+(b.x-x)*.18,y:p.t?d:H-1-d};
 }
 function place(p){
@@ -806,6 +882,10 @@ function think(level=G.cpu.level){
       for(const m of T.pass){
         const s=m.loose?trial(()=>{Object.assign(G,{ball:-1,bx:m.p.x,by:m.p.y})},()=>value(t,n)-3):passValue(p,m.p,m.pct,n);
         add(s+shape-base-v*.04,{...o,x:m.p.x,y:m.p.y,what:'pass'});
+      }
+      for(const m of T.gap){
+        const w=trial(()=>{m.p.x=m.x;m.p.y=m.y;G.ball=m.p.id},()=>{const u=m.p.used;m.p.used=0;const s=value(t,n);m.p.used=u;return s});
+        add(m.pct*w-(1-m.pct)*lost(t,m)+shape-base-v*.04,{...o,x:m.x,y:m.y,what:'through'});
       }
       for(const m of T.duel){
         const f=m.p,win=trial(()=>{if(has)[p.x,p.y,f.x,f.y]=[f.x,f.y,p.x,p.y];else{p.x=m.from.x;p.y=m.from.y;G.ball=p.id}},()=>{p.used++;const s=Math.max(value(t,n),openPass(rest));p.used--;return s});
@@ -869,7 +949,7 @@ function wake(ms=500){
   if(!G.rolled||!bot()){hold=0;return}
   timer=setTimeout(()=>{
     timer=0;if(!G.rolled||!bot()){plan=null;return}
-    if(still||sideways.matches||$('info').classList.contains('on'))return wake();
+    if(still||G.wait||sideways.matches||$('info').classList.contains('on'))return wake();
     busy=true;let d;try{d=step()}finally{busy=false}
     wake(d);
   },Math.max(ms,hold));
@@ -942,6 +1022,10 @@ function draw(){
   }
   R(5,0,3,.22,'#ffd23f');R(5,H-.22,3,.22,'#ffd23f');
   veil(s);
+  if(MATCH.plan&&!G.ko&&!G.over){
+    const t=G.cpu?1-G.cpu.side:G.turn,d=lineOf(t)+1,y=view({x:0,y:t?d-1:H-d}).y+((t===1)!==flip()?1:0);
+    c.setLineDash([s*.3,s*.3]);c.lineWidth=2;c.strokeStyle='#ffd23fb0';c.beginPath();c.moveTo(0,y*s);c.lineTo(W*s,y*s);c.stroke();c.setLineDash([]);
+  }
   const orb=(x,y,q)=>{c.beginPath();c.arc(x*s,y*s,q*s,0,7);c.fillStyle='#ffee1f';c.fill()};
   const t=shown(),foggy=!!mist();
   const marks=()=>{
@@ -949,6 +1033,11 @@ function draw(){
     const m={...view(q),risk:q.risk};
     R(m.x+.12,m.y+.12,.76,.76,m.risk?'#ff8c1a':'#ffd23fb0');
     if(m.risk){c.fillStyle='#111';c.font=`bold ${s*.42}px "IBM Plex Mono",Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText(Math.round(m.risk*100),(m.x+.5)*s,(m.y+.52)*s)}
+  }
+  for(const q of t.gap){
+    const m=view(q);
+    R(m.x+.08,m.y+.08,.84,.84,'#fff');R(m.x+.14,m.y+.14,.72,.72,'#1446a0');
+    c.fillStyle='#fff';c.font=`bold ${s*.42}px "IBM Plex Mono",Menlo,monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText(Math.round(q.pct*100),(m.x+.5)*s,(m.y+.52)*s);
   }
   // how far the selected ball holder can pass, and a keeper can kick; sides beyond the pitch are left out
   for(const[n,col]of t.lines||[]){
@@ -995,7 +1084,7 @@ function draw(){
     const q=view(p),w=c.measureText(p.name).width+4,h=fs*1.15,x=Math.min(Math.max((q.x+.5)*s-w/2,1),W*s-w-1);
     const spots=[(q.y+1)*s];
     if(!tagged.has(p))spots.push(q.y*s-h);
-    const y=spots.find(y=>y>=0&&y+h<=H*s&&!put.some(b=>x<b.x+b.w&&b.x<x+w&&y<b.y+b.h&&b.y<y+h)
+    const y=spots.find(y=>y>=0&&!t.gap.some(g=>{const o=view(g);return x<(o.x+1)*s&&o.x*s<x+w&&y<(o.y+1)*s&&o.y*s<y+h})&&y+h<=H*s&&!put.some(b=>x<b.x+b.w&&b.x<x+w&&y<b.y+b.h&&b.y<y+h)
       &&!G.p.some(u=>{const o=view(u);return u!==p&&x<(o.x+.88)*s&&(o.x+.12)*s<x+w&&y<(o.y+.8)*s&&(o.y+.1)*s<y+h}));
     if(y===undefined)continue;
     put.push({x,y,w,h});
@@ -1020,10 +1109,20 @@ function draw(){
 // what to mark on the pitch: every choice for a person, only the chosen one for the computer
 function shown(){
   if(!bot())return targets();
-  const r={move:[],pass:[],off:[],duel:[]};if(!plan||plan.kind!=='tap')return r;
+  const r={move:[],pass:[],off:[],duel:[],gap:[]};if(!plan||plan.kind!=='tap')return r;
   const t=targets(),is=m=>(m.p||m).x===plan.x&&(m.p||m).y===plan.y;
   for(const k of['move','pass','duel'])r[k]=t[k].filter(is);
+  r.gap=t.gap.filter(m=>m.x===plan.x&&m.y===plan.y);
   return r;
+}
+// the plan of the person's side, or of both sides with two players; beside or under Match select before the start, alone at half-time
+function plans(){
+  const w=$('who').nextSibling,two=!G.cpu;w.hidden=!!G.wait;w.style.gridColumn=two?'1/-1':'';
+  for(const t of[0,1]){const s=$('plan'+t),b=s.nextSibling;s.value=G.plan[t];s.dataset.lead=two?team(t).code:'Plan';
+    b.hidden=!two&&t===G.cpu.side;b.style.gridColumn=!two&&G.wait?'1/-1':''}
+  const s=$('swap'),b=s.nextSibling;s.value=G.plan[G.turn];s.dataset.name='Plan';
+  b.hidden=!G.rolled||!!G.wait||G.over;b.disabled=bot()||G.changed?.[G.turn]===G.half;
+  $('panel').classList.toggle('tall',two&&!G.wait&&!G.rolled);
 }
 function ui(){
   const cpu=bot();
@@ -1048,8 +1147,8 @@ function ui(){
   $('msg').textContent=m;
   const pk=!!G.pens&&!G.over;$('spot').hidden=!pk||cpu;
   if(pk&&!cpu){$('taker').innerHTML=takers(G.pens.t).map(p=>`<option value="${p.id}">${p.n} ${p.name}, ${Math.round(penOdds(p)*100)}%</option>`).join('');$('taker').value=G.ball;$('kick').textContent='Shoot'}
-  $('go').hidden=on||pk&&!cpu;$('subs').hidden=!G.rolled||G.over||pk;$('subs').textContent=`Subs ${subsLeft(G.turn)}`;$('subs').disabled=cpu||!subsLeft(G.turn);$('pick').hidden=G.rolled||!$('pick').firstElementChild;if(MATCH.choose)$('kits').hidden=G.rolled;$('panel').classList.toggle('pre',!$('pick').hidden);if(MATCH.choose){$('t0').value=G.teams[0];$('t1').value=G.teams[1]}else if($('when'))$('when').value=G.start;$('ctl').hidden=!on;
-  $('roll').textContent=G.stopped?here().stop.button:G.over?'Play again':!G.rolled?'PRESS START':cpu?G.rolled?`${team(pk?G.pens.t:G.turn).name}: computer`:'PRESS START':`${team(G.turn).name}: roll dice`;$('roll').disabled=cpu&&G.rolled;$('roll').classList.toggle('arcade',$('roll').textContent==='PRESS START');$('who').value=G.cpu?`${G.cpu.side}${G.cpu.level}`:'';
+  $('go').hidden=on||pk&&!cpu;$('subs').hidden=!G.rolled||G.over||pk||!!G.wait;$('subs').textContent=`Subs ${subsLeft(G.turn)}`;$('subs').disabled=cpu||!subsLeft(G.turn);$('pick').hidden=G.rolled&&!G.wait||!$('pick').firstElementChild;if(MATCH.plan)plans();if(MATCH.choose)$('kits').hidden=G.rolled;$('panel').classList.toggle('pre',!$('pick').hidden&&!G.wait);$('panel').classList.toggle('mid',!!G.wait);if(MATCH.choose){$('t0').value=G.teams[0];$('t1').value=G.teams[1]}else if($('when'))$('when').value=G.start;$('ctl').hidden=!on;
+  $('roll').textContent=G.wait?'START 2ND HALF':G.stopped?here().stop.button:G.over?'Play again':!G.rolled?'PRESS START':cpu?G.rolled?`${team(pk?G.pens.t:G.turn).name}: computer`:'PRESS START':`${team(G.turn).name}: roll dice`;$('roll').disabled=cpu&&G.rolled&&!G.wait;$('roll').classList.toggle('arcade',/START/.test($('roll').textContent));$('who').value=G.cpu?`${G.cpu.side}${G.cpu.level}`:'';
   $('dice').innerHTML=G.dice.map((d,i)=>`<button class="die" data-i="${i}" aria-label="Die showing ${d.v}" aria-pressed="${i===G.die}" ${d.used||cpu?'disabled':''}>${d.v}</button>`).join('');
   const s=p&&p.id===G.ball&&canUse(p)?shotInfo(p):null;
   const cl=canClear(p); // in his own third the ball holder clears instead of shooting
@@ -1064,7 +1163,7 @@ cv.addEventListener('click',e=>{if(bot())return;const r=cv.getBoundingClientRect
 $('dice').addEventListener('click',e=>{const b=e.target.closest('button');if(b){G.die=+b.dataset.i;draw()}});
 $('shift').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.d)shift(...b.dataset.d.split(',').map(v=>flip()?-v:+v)) /* the arrows are the screen's */});
 $('open').onclick=()=>$('ctl').classList.add('sh');$('close').onclick=()=>$('ctl').classList.remove('sh');addEventListener('resize',()=>G&&draw());
-$('roll').onclick=()=>{if(!bot())roll();else if(!G.rolled){G.rolled=true;draw()}};$('shoot').onclick=()=>canClear(G.p[G.sel])?clear():shoot();$('subs').onclick=()=>bench(true);$('no').onclick=()=>bench(false);$('yes').onclick=makeSub;$('son').onchange=offs;$('soff').onchange=compare;$('end').onclick=()=>G.ko||endTurn();$('reset').onclick=()=>{fresh();menu(false);draw()};$('menu').onclick=$('more').onclick=()=>menu(true);$('back').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);bench(false)}});
+$('roll').onclick=()=>{if(G.wait){G.wait=false;kickoff(G.turn);whistle();draw()}else if(!bot())roll();else if(!G.rolled){G.rolled=true;draw()}};$('shoot').onclick=()=>canClear(G.p[G.sel])?clear():shoot();$('subs').onclick=()=>bench(true);$('no').onclick=()=>bench(false);$('yes').onclick=makeSub;$('son').onchange=offs;$('soff').onchange=compare;$('end').onclick=()=>G.ko||endTurn();$('reset').onclick=()=>{fresh();menu(false);draw()};$('menu').onclick=$('more').onclick=()=>menu(true);$('back').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);bench(false)}});
 Promise.all(['','bold '].map(w=>document.fonts?.load(w+'14px "IBM Plex Mono"'))).then(()=>G&&draw(),()=>{});
 if(MATCH.choose){
   $('kits').onclick=nextKits;
@@ -1074,6 +1173,8 @@ if(MATCH.choose){
     $('t'+i).onchange=e=>{const n=[...G.teams],k=+e.target.value;if(n[1-i]===k)n[1-i]=n[i];n[i]=k;fresh({teams:n});draw()};
   }
 }
+if(MATCH.plan)$('swap').onchange=e=>{const t=G.turn;G.plan[t]=e.target.value;G.changed[t]=G.half;say(`${team(t).name} change plan: ${PLANS[G.plan[t]].name.toLowerCase()}.`);draw()};
+if(MATCH.plan)for(const t of[0,1])$('plan'+t).onchange=e=>{G.plan[t]=e.target.value;kickoff(G.turn);draw()};
 let lastCpu={side:1,level:1};
 $('who').onchange=e=>{const v=e.target.value;G.cpu=v==='1p'?{...lastCpu}:v?(lastCpu={side:+v[0],level:+v[1]}):null;draw()};
 if($('when'))$('when').onchange=e=>{fresh({start:+e.target.value});draw()};
@@ -1085,7 +1186,7 @@ $('taker').onchange=e=>{line(+e.target.value);draw()};$('kick').onclick=kick;
 const drop=document.body.appendChild(document.createElement('div'));drop.id='drop';drop.hidden=true;
 let dropFor=null;
 function dds(){document.querySelectorAll('select').forEach(s=>{let t=s.selectedOptions[0]?.textContent||'';
-    if(s.dataset.head)t=!s.dataset.picked?s.dataset.head:s.value?`1P ${t}`:t; /* a headed list names itself until something is picked */if(s.nextSibling.textContent!==t)s.nextSibling.textContent=t})}
+    if(s.dataset.head)t=!s.dataset.picked?s.dataset.head:s.value?`1P ${t}`:t; /* a headed list names itself until something is picked */if(s.dataset.name)t=s.dataset.name;if(s.dataset.lead)t=`${s.dataset.lead}: ${t.toLowerCase()}`;if(s.nextSibling.textContent!==t)s.nextSibling.textContent=t})}
 function shut(back){if(!dropFor)return;const b=dropFor.nextSibling;dropFor=null;drop.hidden=true;b.setAttribute('aria-expanded',false);if(back)b.focus()}
 function unfold(s){
   dropFor=s;drop.textContent='';
@@ -1197,7 +1298,7 @@ function crowd(){
 }
 const ro=new ResizeObserver(()=>draw());
 function start(d){// also takes games saved before the engine was split out
-  if(d&&d.G&&d.G.h===H){G={start:+!!d.G.fog,teams:[0,1],subs:[],rolled:true,pens:null,...d.G};G.kits??=autoKits(G.teams)}else fresh();draw();ro.observe($('field'))}
+  if(d&&d.G&&d.G.h===H){G={start:+!!d.G.fog,teams:[0,1],subs:[],rolled:true,pens:null,...d.G};G.kits??=autoKits(G.teams);if(MATCH.plan){G.plan??=MATCH.plan.map(p=>p[G.half>1?1:0]);G.changed??=[0,0]}}else fresh();draw();ro.observe($('field'))}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
